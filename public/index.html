@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>刘看山 · 对话测试</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><div><p class="eyebrow">LIUKANSHAN / CHAT LAB</p><h1>陪你聊一会儿</h1></div><span id="mode">连接中</span></header>
+    <p class="intro">同一个刘看山，换个地方说说话。这里只测试对话，不包含桌宠形象。</p>
+    <nav aria-label="聊天场景">
+      <button class="scene selected" data-scene="campus" aria-pressed="true">校园</button>
+      <button class="scene" data-scene="office" aria-pressed="false">办公室</button>
+      <button class="scene" data-scene="park" aria-pressed="false">公园</button>
+    </nav>
+    <div class="meta"><span>分场景保存 24 小时 · 主动互动待配置</span><button id="clear" type="button">清空本场景</button></div>
+    <section id="messages" aria-label="聊天记录" role="log" aria-live="polite"></section>
+    <p id="status" role="status">正在连接本地服务……</p>
+    <form id="chat">
+      <label class="sr-only" for="input">发送给刘看山的消息</label>
+      <textarea id="input" maxlength="1000" rows="2" placeholder="今天发生了什么？" required disabled></textarea>
+      <button id="send" type="submit" disabled>发送</button>
+    </form>
+    <footer>Enter 发送，Shift + Enter 换行。关闭后重开，24 小时内的记录仍在。</footer>
+  </main>
+</body>
+</html>
