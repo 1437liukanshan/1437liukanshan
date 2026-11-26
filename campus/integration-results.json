@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-11-26T09:19:02.844Z",
+  "provider": "deepseek",
+  "realModelRequests": 2,
+  "checks": [
+    "campus same-origin proxy",
+    "real replies",
+    "session restoration",
+    "park isolation",
+    "foreign origin rejection",
+    "built page served"
+  ],
+  "samples": [
+    "先从例题上手吧：找课本上函数那节的第一道例题，自己遮住答案做一遍，卡在哪一步，那一步就是你要补的起点。",
+    "记得，是函数这一节。刚才说想从例题开始，先不急，聊两句吧。"
+  ],
+  "browserChecks": "Not completed: in-app browser lacks WebGL; desktop UI control did not respond."
+}
