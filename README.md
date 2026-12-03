@@ -5,7 +5,7 @@
 以下成员共同参与项目，排名不分先后；具体分工以团队确认的交接文档与实际提交为准。
 
 - [@lsz9874563210-droid](https://github.com/lsz9874563210-droid)
-- [@zkx853](https://github.com/zkx853)
+- [@zkx835](https://github.com/zkx835)
 - [@oliver1234789](https://github.com/oliver1234789)
 
 ## 校园接入版
