@@ -316,6 +316,10 @@ async function start() {
   const canvas = document.getElementById('pet3d-canvas');
   if (!canvas) return fail('缺少 #pet3d-canvas');
   const focusWork = document.getElementById('focus-work');
+  if (focusWork) {
+    focusWork.style.setProperty('width', '220px', 'important');
+    focusWork.style.setProperty('height', '220px', 'important');
+  }
   const focusTimerEl = document.getElementById('focus-timer');
 
   let renderer;
