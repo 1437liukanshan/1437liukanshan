@@ -37,9 +37,8 @@ const SIZE = Math.max(120, Math.round(num('size', 420)));
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变。
 // 取景用的是「所有 Walk 采样帧的联合包围盒」，比单帧站立高一点；
-// 258 对齐专注 GIF 的可见角色高度（320 图内 alpha bbox 约 258px），
-// 这样进出番茄钟时角色屏幕尺寸不跳变。
-const CHAR_HEIGHT_PX = num('height', Math.round((258 * SIZE) / 420));
+// 所以基准取 181，让 Idle 站姿实测落在 178–180px（分辨率 420 时）。
+const CHAR_HEIGHT_PX = num('height', Math.round((181 * SIZE) / 420));
 
 const CONFIG = {
   size: SIZE,
@@ -316,7 +315,6 @@ function frameList(frameCount, wanted) {
 async function start() {
   const canvas = document.getElementById('pet3d-canvas');
   if (!canvas) return fail('缺少 #pet3d-canvas');
-  document.documentElement.style.setProperty('--ui-scale', String(Math.min(1.83, Math.max(1, CONFIG.charHeightPx / 181))));
   const focusWork = document.getElementById('focus-work');
   const focusTimerEl = document.getElementById('focus-timer');
 
@@ -610,7 +608,7 @@ async function start() {
   let anchorBodyBox = null; // measureBody() 缓存：头部上沿 = 身体包围盒上沿（耳尖）
   let lastLayoutAt = 0;
   const BUBBLE_GAP = 10;    // 气泡与头部间距 8~12px
-  const CHAT_GAP = 20;
+  const CHAT_GAP = 6;
   const _anchorV = new THREE.Vector3();
 
   // 「提醒我」前缀只做路由：完整的时间解析 / 落盘 / 提醒调度都在主进程
@@ -838,9 +836,8 @@ async function start() {
         top = bubbleRect.bottom + CHAT_GAP;
         if (top + s.h > band.bottom - 2) top = bubbleRect.top - CHAT_GAP - s.h;
       } else {
-        top = hb.top - CHAT_GAP - s.h;              // 没有气泡时直接放头上方
-        // 空间不够时贴住窗口顶边，绝不翻到脸下面
-        if (top < band.top + 2) top = band.top + 2;
+        top = hb.top - BUBBLE_GAP - s.h;             // 没有气泡时直接放头上方
+        if (top < band.top + 2) top = hb.bottom + BUBBLE_GAP;
       }
       // 输入框必须留在可见工作区内：最后一步 clamp
       top = Math.max(band.top + 2, Math.min(band.bottom - s.h - 2, top));
@@ -864,9 +861,9 @@ async function start() {
     const H = CONFIG.size;
     const band = visibleBand();
     const s = sizeOf(focusTimerEl, 96, 30);
-    const gifTop = H - 20 - 380;
+    const gifTop = H - 20 - 320;
     // 320 原图占满下半窗口：倒计时放到图内底部，避免又跑回窗口顶部
-    let top = Math.max(band.top + 8, gifTop + 380 - s.h - 6);
+    let top = Math.max(band.top + 8, gifTop + 320 - s.h - 6);
     top = Math.min(band.bottom - s.h - 8, top);
     focusTimerEl.style.top = Math.round(top) + 'px';
   }

@@ -27,7 +27,7 @@ for (const stream of [process.stdout, process.stderr]) {
  * 只放宽「本地文件之间互相读」，不放开网络访问，也不影响 contextIsolation / sandbox。
  * 必须在 app ready 之前设置。 */
 app.commandLine.appendSwitch('allow-file-access-from-files');
-// 固定 1x：避免 Windows 125%/150% 缩放下窗口内容区漂移。
+// 固定 1x，保证 125%/150% 缩放下和本地 100% 视觉一致。
 if (process.platform === 'win32') {
   app.commandLine.appendSwitch('force-device-scale-factor', '1');
 }
@@ -56,7 +56,7 @@ const {
   PET3D_RIGHT,
 } = require('./src/main/petGeometry');
 
-const WINDOW_WIDTH = 320;
+const WINDOW_WIDTH = 300;
 const WINDOW_HEIGHT = 400;
 const EDGE_MARGIN = 24;
 /**
@@ -328,7 +328,7 @@ function createWindow() {
 
   win.on('close', (event) => {
     if (isQuitting) return;
-    // 2D 临时层只是动作层，不能因为它关闭而退掉整个应用。
+    // 2D 临时层关闭不能退掉整个应用
     event.preventDefault();
     if (win && !win.isDestroyed()) win.hide();
   });
