@@ -1037,13 +1037,13 @@ async function start() {
         // 电脑 GIF 原图朝右；角色在右半边时应朝左，镜像一次
         applyFocusFacing(payload.facing);
         focusWork.hidden = false;
-        focusWork.src = './assets/pet/focus_enter.gif';
+        focusWork.src = './assets/pet/focus_enter.webp';
       }
       const enterMs = Number(payload.enterMs) || 1400;
       focusEnterTimer = setTimeout(() => {
         focusEnterTimer = 0;
         if (!focusWorkOn || !focusWork) return;
-        focusWork.src = './assets/pet/focus_work.gif';
+        focusWork.src = './assets/pet/focus_work.webp';
         startFocusCountdown(Number(payload.remainingMs) || 0);
       }, enterMs);
       return;
@@ -1056,7 +1056,7 @@ async function start() {
       if (canvas) canvas.style.opacity = '1';
       return;
     }
-    focusWork.src = './assets/pet/focus_exit.gif';
+    focusWork.src = './assets/pet/focus_exit.webp';
     const exitMs = Number(payload && payload.exitMs) || 2600;
     focusExitTimer = setTimeout(() => {
       focusExitTimer = 0;
