@@ -27,12 +27,6 @@ const LAYER = window.__DOOR_LAYER__ === 'scene' ? 'scene' : 'frame';
 
 const MODEL_URL = new URL('../../../assets/door/door_final_colored.glb', import.meta.url).href;
 
-const QS = new URLSearchParams(window.location.search);
-const qnum = (key, fallback) => {
-  const value = Number(QS.get(key));
-  return Number.isFinite(value) ? value : fallback;
-};
-
 const CONFIG = {
   // 相机：正视图（正对门，不做 3/4 侧偏）
   azimuthDeg: 0,
@@ -43,8 +37,8 @@ const CONFIG = {
   fill: 0.64,
   // 门槛底边要落在窗口底部上方多少像素 —— 必须与 DoorWindow.BOTTOM_GAP 一致，
   // 否则角色站到门口时脚底会和门槛差几像素
-  bottomGapPx: qnum('bottom', 30),
-  size: qnum('size', 420),
+  bottomGapPx: 30,
+  size: 420,
   // 开门角度：+120°（A 方案不变：右铰链、门板朝观众一侧旋出）
   // 90° 时门板几乎侧对镜头看不到面，120° 才能露出门板背面与背面把手
   openAngle: (Math.PI * 2) / 3,

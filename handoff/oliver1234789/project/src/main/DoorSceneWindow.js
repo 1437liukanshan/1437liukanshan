@@ -116,9 +116,7 @@ class DoorSceneWindow {
       }, 120);
     });
 
-    this.win.loadFile(path.join(__dirname, '..', '..', 'door-scene.html'), {
-      search: `?size=${this.size}&bottom=${this.bottomGap}`,
-    }).catch((error) => {
+    this.win.loadFile(path.join(__dirname, '..', '..', 'door-scene.html')).catch((error) => {
       console.error('[door-scene] door-scene.html 加载失败：', error);
       if (this.resolveReady) this.resolveReady();
     });

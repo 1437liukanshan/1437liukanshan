@@ -139,9 +139,7 @@ class DoorWindow {
       this.resolveReady = finish;
     });
 
-    this.win.loadFile(path.join(__dirname, '..', '..', 'door.html'), {
-      search: `?size=${this.size}&bottom=${this.bottomGap}`,
-    }).catch((error) => {
+    this.win.loadFile(path.join(__dirname, '..', '..', 'door.html')).catch((error) => {
       console.error('[door] door.html 加载失败：', error);
       if (this.resolveReady) this.resolveReady();
     });
