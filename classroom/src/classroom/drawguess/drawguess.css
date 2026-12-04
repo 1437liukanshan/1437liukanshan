@@ -1,0 +1,68 @@
+.drawguess-panel {
+  position: absolute;
+  top: 22px;
+  right: clamp(14px, 2.5vw, 38px);
+  width: min(360px, calc(100% - 28px));
+  padding: 12px 14px;
+  display: grid;
+  gap: 7px;
+  color: #fff0d3;
+  background: #342e24f2;
+  border: 1px solid #baaa89;
+  border-radius: 10px;
+  box-shadow: 0 8px 26px #1a171b40;
+  font-size: 13px;
+  touch-action: manipulation;
+}
+
+.drawguess-head { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.drawguess-head strong { font-size: 14px; font-weight: 550 }
+.drawguess-head button { font-size: 12px; text-decoration: underline; text-underline-offset: 3px }
+
+.drawguess-speaker { margin: 0; font-size: 11px; letter-spacing: .08em; color: #d8c7a8 }
+.drawguess-line { margin: 0; font-size: 14px; line-height: 1.55; color: #fff3da }
+.drawguess-drawing { margin: 0; font-size: 12px; color: #cdbb98 }
+.drawguess-answer { margin: 0; font-size: 13px; color: #e9d4aa }
+
+.drawguess-panel form { display: flex; gap: 8px }
+.drawguess-panel input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff6e5;
+  color: #302b23;
+  font: inherit;
+  font-size: 14px;
+}
+.drawguess-panel input:focus-visible { outline: 2px solid #ffd9a3 }
+.drawguess-panel form button { padding: 8px 14px; border-radius: 6px; background: #e9d4aa; color: #352e25 }
+.drawguess-panel form button:disabled { opacity: .5; cursor: default }
+
+.drawguess-reload { justify-self: start; font-size: 12px; text-decoration: underline; text-underline-offset: 3px }
+
+.drawguess-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #766851;
+}
+.drawguess-actions button { font-size: 12px; padding: 6px 8px; text-decoration: underline; text-underline-offset: 3px }
+.drawguess-actions .primary { background: #e9d4aa; color: #352e25; text-decoration: none; font-weight: 600 }
+
+/* 玩你画我猜时收起页脚，画面只留下草稿纸和纸面控件。 */
+main.playing-drawguess footer { display: none }
+
+/* 入口排在五子棋、日记本下面；写回信时整体下移，避免叠在一起。 */
+.game-entry.drawgame-entry { top: 194px }
+main:has(.write-note) .game-entry.drawgame-entry { top: 238px }
+
+@media (max-width: 650px) {
+  .drawguess-panel { top: 10px; right: 10px; left: 10px; width: auto; padding: 10px 12px }
+}
+
+@media (max-width: 520px) {
+  main.playing-drawguess header { display: none }
+}
