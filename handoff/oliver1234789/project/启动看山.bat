@@ -41,7 +41,7 @@ if not exist "node_modules\electron" (
 echo.
 echo 正在启动桌宠...
 echo 关闭这个命令行窗口不会退出桌宠；请用托盘退出。
-call npm start -- --force-device-scale-factor=1
+call npm start
 if errorlevel 1 (
   echo.
   echo [错误] 启动失败。

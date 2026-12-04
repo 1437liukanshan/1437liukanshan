@@ -21,14 +21,14 @@ cd handoff/oliver1234789/project
 首次会自动执行 `npm install`，然后启动桌宠。  
 之后直接双击同一个 bat 即可。
 
-> 启动脚本会额外传 `--force-device-scale-factor=1`，避免 Windows 125%/150% 缩放把窗口和门坐标拉偏。
+> `npm start` 已经内置 `--force-device-scale-factor=1`，避免 Windows 125%/150% 缩放把窗口和门坐标拉偏。
 
 ## 方式 B：命令行
 
 ```bash
 cd handoff/oliver1234789/project
 npm install
-npm start -- --force-device-scale-factor=1
+npm start
 ```
 
 ## 运行要求

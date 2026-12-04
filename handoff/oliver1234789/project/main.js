@@ -27,8 +27,8 @@ for (const stream of [process.stdout, process.stderr]) {
  * 只放宽「本地文件之间互相读」，不放开网络访问，也不影响 contextIsolation / sandbox。
  * 必须在 app ready 之前设置。 */
 app.commandLine.appendSwitch('allow-file-access-from-files');
-// 桌面宠物按 420×420 CSS 坐标做走位、门和脚底对齐；Windows 125%/150%
-// 缩放会让 BrowserWindow 内容区变成 542/658 且比例漂移，直接固定 1x。
+// GitHub 分发版固定 1x：避免 Windows 125%/150% 缩放导致窗口内容区漂移。
+// 本地原版不受影响。
 if (process.platform === 'win32') {
   app.commandLine.appendSwitch('force-device-scale-factor', '1');
 }
@@ -572,8 +572,7 @@ function startArrivalFlow() {
  *   退场 = 交棒回 3D，走回门口
  */
 
-let PET3D_SIZE = 420;
-let DOOR_BOTTOM_GAP = 30;
+const PET3D_SIZE = 420;
 /** 2D / 3D 交棒的交叉淡入淡出时长 */
 const HANDOFF_MS = 260;
 
@@ -3097,10 +3096,6 @@ if (!gotLock) {
   app.whenReady().then(() => {
     app.setAppUserModelId('com.liukanshan.pet');
     app.setName('刘看山');
-    // 按屏幕宽度取稳定比例：1920 约 576，2560 约 768，下限 420。
-    const wa = screen.getPrimaryDisplay().workArea;
-    PET3D_SIZE = Math.min(820, Math.max(420, Math.round(wa.width * 0.30)));
-    DOOR_BOTTOM_GAP = Math.round((30 * PET3D_SIZE) / 420);
     initAutoLaunch();
     Menu.setApplicationMenu(null);
 
@@ -3119,10 +3114,10 @@ if (!gotLock) {
     registerIpc();
 
     walker = new WalkController({ getWindow: () => win });
-    doorWindow = new DoorWindow({ size: PET3D_SIZE, bottomGap: DOOR_BOTTOM_GAP });
+    doorWindow = new DoorWindow();
     // 门后场景窗口：启动时就创建并预加载页面（隐藏窗口），退场/入场开门时
     // 垫到角色窗口下面，不产生首次加载延迟
-    doorSceneWindow = new DoorSceneWindow({ size: PET3D_SIZE, bottomGap: DOOR_BOTTOM_GAP });
+    doorSceneWindow = new DoorSceneWindow();
     doorSceneWindow.ensure().catch((error) => {
       console.error('[door-scene] 预加载失败：', error);
     });
