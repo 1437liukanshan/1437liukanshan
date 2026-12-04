@@ -572,7 +572,8 @@ function startArrivalFlow() {
  *   退场 = 交棒回 3D，走回门口
  */
 
-const PET3D_SIZE = 420;
+let PET3D_SIZE = 420;
+let DOOR_BOTTOM_GAP = 30;
 /** 2D / 3D 交棒的交叉淡入淡出时长 */
 const HANDOFF_MS = 260;
 
@@ -3096,6 +3097,10 @@ if (!gotLock) {
   app.whenReady().then(() => {
     app.setAppUserModelId('com.liukanshan.pet');
     app.setName('刘看山');
+    // 按屏幕宽度取稳定比例：1920 约 480，2560 约 640，下限 380。
+    const wa = screen.getPrimaryDisplay().workArea;
+    PET3D_SIZE = Math.min(700, Math.max(380, Math.round(wa.width * 0.25)));
+    DOOR_BOTTOM_GAP = Math.round((30 * PET3D_SIZE) / 420);
     initAutoLaunch();
     Menu.setApplicationMenu(null);
 
@@ -3114,10 +3119,10 @@ if (!gotLock) {
     registerIpc();
 
     walker = new WalkController({ getWindow: () => win });
-    doorWindow = new DoorWindow();
+    doorWindow = new DoorWindow({ size: PET3D_SIZE, bottomGap: DOOR_BOTTOM_GAP });
     // 门后场景窗口：启动时就创建并预加载页面（隐藏窗口），退场/入场开门时
     // 垫到角色窗口下面，不产生首次加载延迟
-    doorSceneWindow = new DoorSceneWindow();
+    doorSceneWindow = new DoorSceneWindow({ size: PET3D_SIZE, bottomGap: DOOR_BOTTOM_GAP });
     doorSceneWindow.ensure().catch((error) => {
       console.error('[door-scene] 预加载失败：', error);
     });
