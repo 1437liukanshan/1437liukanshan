@@ -314,7 +314,7 @@ function frameList(frameCount, wanted) {
 async function start() {
   const canvas = document.getElementById('pet3d-canvas');
   if (!canvas) return fail('缺少 #pet3d-canvas');
-  document.documentElement.style.setProperty('--ui-scale', String(Math.max(1, CONFIG.size / 350)));
+  document.documentElement.style.setProperty('--ui-scale', String(Math.min(1.83, Math.max(1, CONFIG.size / 350))));
   const focusWork = document.getElementById('focus-work');
   const focusTimerEl = document.getElementById('focus-timer');
 
