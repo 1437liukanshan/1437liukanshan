@@ -2,7 +2,7 @@
   color-scheme: dark;
   --ink: #f4efe4;
   --muted: #8f897d;
-  --track: #1b1b1b;
+  --track: #191919;
   --fill: #f2ead8;
 }
 
@@ -42,39 +42,95 @@ body.ready #scene { opacity: 1 }
 
 .overlay.hidden { opacity: 0 }
 
+/* 屏幕中央：一张随机的刘看山动图 */
+.mood {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(30vh, 300px);
+  height: min(30vh, 300px);
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  opacity: 0;
+  animation: mood-in .5s ease forwards;
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, .55));
+}
+
+@keyframes mood-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.94) }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1) }
+}
+
 .tip {
   position: absolute;
   left: 8%;
-  right: 8%;
-  bottom: calc(9% + 22px);
+  bottom: calc(11% + 30px);
   margin: 0;
   font-size: 14px;
   letter-spacing: .08em;
   color: var(--muted);
 }
 
-.bar {
+.pct {
+  position: absolute;
+  right: 8%;
+  bottom: calc(11% + 30px);
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: .06em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 底部「走廊地面」：暗轨道 + 走过的亮线，小号刘看山一直站在进度最前面 */
+.track {
   position: absolute;
   left: 8%;
   right: 8%;
-  bottom: 9%;
-  height: 5px;
-  border-radius: 3px;
+  bottom: 11%;
+  height: 3px;
+  border-radius: 2px;
   background: var(--track);
-  overflow: hidden;
 }
 
-.bar i {
+.track i {
   display: block;
   width: 0%;
   height: 100%;
   border-radius: inherit;
-  background: var(--fill);
-  transition: width .24s ease;
+  background: linear-gradient(90deg, #8f8674, var(--fill));
+  transition: width .24s linear;
 }
 
-.overlay.error .bar i { background: #b4574a }
+.walker3d {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  width: 112px;
+  height: 112px;
+  margin-left: -56px;
+  transition: left .24s linear;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .65));
+}
+
+.walker {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  transition: left .24s linear;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .55));
+  pointer-events: none;
+}
+
+.overlay.error .track i { background: #b4574a }
 .overlay.error .tip { color: #d9a79e }
+.overlay.error .walker,
+.overlay.error .walker3d,
+.overlay.error .mood { display: none }
 
 .chrome {
   position: absolute;

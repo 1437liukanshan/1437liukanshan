@@ -10,14 +10,21 @@
     <iframe id="scene" title="教室场景"></iframe>
 
     <div id="overlay" class="overlay">
+      <img id="mood" class="mood" alt="刘看山" />
+
       <p id="tip" class="tip">正在进入教室…</p>
-      <div class="bar"><i id="fill"></i></div>
+      <div class="track">
+        <i id="fill"></i>
+        <canvas id="walker3d" class="walker3d" width="112" height="112"></canvas>
+        <img id="walker" class="walker" src="/__pet/assets/pet/walk_right.gif" alt="刘看山在走" />
+      </div>
+      <p id="pct" class="pct">0%</p>
     </div>
 
     <div id="chrome" class="chrome" hidden>
       <button id="exit" type="button" title="回到桌面（Esc）">回到桌面 <span>Esc</span></button>
     </div>
 
-    <script src="world.js"></script>
+    <script type="module" src="world.js"></script>
   </body>
 </html>

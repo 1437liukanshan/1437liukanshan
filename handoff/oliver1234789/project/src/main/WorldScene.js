@@ -16,6 +16,8 @@ const path = require('node:path');
 
 const WORLD_DIR = path.resolve(__dirname, '../../world');
 const PRELOAD = path.resolve(__dirname, '../../world-preload.js');
+// 世界壳要直接用桌宠自己的资源：GIF 情绪图和绑了骨的 GLB（three.js 也在这里）
+const PROJECT_ROOT = path.resolve(__dirname, '../..');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -26,6 +28,7 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.gif': 'image/gif',
   '.glb': 'model/gltf-binary',
   '.gltf': 'model/gltf+json',
   '.svg': 'image/svg+xml',
@@ -102,6 +105,8 @@ function serveFile(root, req, res) {
   // 世界窗的壳页面和教室同源：/__world/* 走 pet 的 world 目录，其余走 classroom/dist
   if (pathname === '/__world' || pathname.startsWith('/__world/')) {
     serveStatic(WORLD_DIR, pathname.replace(/^\/__world/, '') || '/', res);
+  } else if (pathname.startsWith('/__pet/')) {
+    serveStatic(PROJECT_ROOT, pathname.slice('/__pet'.length), res);
   } else {
     serveStatic(root, pathname, res);
   }
