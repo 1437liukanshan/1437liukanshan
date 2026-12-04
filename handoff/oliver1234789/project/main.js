@@ -328,15 +328,10 @@ function createWindow() {
 
   win.on('close', (event) => {
     if (isQuitting) return;
-    if (tray) {
-      // 关窗 = 隐藏，托盘「退出」才真正退出
-      event.preventDefault();
-      win.hide();
-    } else {
-      // 没有托盘时隐藏会让用户找不到窗口
-      isQuitting = true;
-      app.quit();
-    }
+    // 2D 临时层只是动作层，任何情况下都不能因为它关闭而退掉整个应用。
+    // 托盘缺失时以前会 app.quit()，右键动作切 2D 时就会表现为「闪退」。
+    event.preventDefault();
+    if (win && !win.isDestroyed()) win.hide();
   });
 
   win.on('closed', () => {

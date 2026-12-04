@@ -37,8 +37,9 @@ const SIZE = Math.max(120, Math.round(num('size', 420)));
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变。
 // 取景用的是「所有 Walk 采样帧的联合包围盒」，比单帧站立高一点；
-// 所以基准取 181，让 Idle 站姿实测落在 178–180px（分辨率 420 时）。
-const CHAR_HEIGHT_PX = num('height', Math.round((181 * SIZE) / 420));
+// 217 对齐专注 GIF 的可见角色高度（320 图内 alpha bbox 约 217px），
+// 这样进出番茄钟时角色屏幕尺寸不跳变。
+const CHAR_HEIGHT_PX = num('height', Math.round((217 * SIZE) / 420));
 
 const CONFIG = {
   size: SIZE,
