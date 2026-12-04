@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no,email=no,address=no" />
+    <meta name="theme-color" content="#ebe7dd" />
+    <title>你画我猜 · 一起出题</title>
+    <link rel="stylesheet" href="creator.css" />
+  </head>
+  <body>
+    <main class="creator">
+      <header class="bar top">
+        <p class="meta">
+          <span>一起出题</span>
+          <span>已画 <b id="done-count">0</b> / <b id="total-count">200</b></span>
+          <span><a class="page-link" href="/">我的画册 →</a></span>
+        </p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </header>
+
+      <section id="word-card" class="word-card" data-state="loading" aria-live="polite">
+        <span class="word-label">请画这个</span>
+        <strong id="word-text">正在取词……</strong>
+        <button id="swap" type="button" class="ghost">换一个</button>
+      </section>
+
+      <section class="paper-wrap">
+        <canvas id="paper" aria-label="绘画画布"></canvas>
+      </section>
+
+      <footer class="bar bottom join-actions">
+        <button id="clear" type="button" class="ghost">清空画布</button>
+        <button id="submit" type="button" class="primary">画好了，提交</button>
+      </footer>
+    </main>
+    <script type="module" src="join.js"></script>
+  </body>
+</html>

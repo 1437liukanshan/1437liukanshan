@@ -1,0 +1,131 @@
+:root {
+  color-scheme: light;
+  --ink: #2b2a2e;
+  --muted: #746e62;
+  --edge: #d7d1c4;
+  --paper: #ffffff;
+  --accent: #33513f;
+  --warn: #8a5a20;
+  --error: #a2352a;
+}
+
+* { box-sizing: border-box }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #ebe7dd;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { position: fixed; inset: 0 }
+
+.creator {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.bar.top { justify-content: space-between; min-height: 26px }
+.bar.bottom { flex-wrap: wrap }
+
+.meta { display: flex; gap: 18px; margin: 0; font-size: 15px; color: var(--muted) }
+.meta b { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums }
+.page-link { color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px }
+.page-link:hover { color: var(--ink) }
+.status { margin: 0; font-size: 14px; color: var(--muted); min-height: 1.3em }
+.status[data-tone="warn"] { color: var(--warn) }
+.status[data-tone="error"] { color: var(--error) }
+
+.paper-wrap { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center }
+
+/* 一起出题页：当前分到的词 */
+.word-card {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 16px;
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px #0000000a;
+}
+.word-card .word-label { font-size: 13px; color: var(--muted); white-space: nowrap }
+.word-card strong { font-size: clamp(24px, 4vw, 34px); line-height: 1.15; font-weight: 600; letter-spacing: .08em }
+.word-card[data-state="loading"] strong,
+.word-card[data-state="done"] strong { font-size: 17px; font-weight: 500; letter-spacing: normal; color: var(--muted) }
+.word-card button { margin-left: auto; height: 40px; padding: 0 16px; font-size: 14px; border-radius: 8px }
+.join-actions { justify-content: space-between }
+.join-actions .primary { min-width: 200px }
+
+canvas {
+  display: block;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  box-shadow: 0 8px 22px #00000012;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.answer {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 52px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.answer span { font-size: 13px; color: var(--muted); white-space: nowrap }
+.answer input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 16px/1.2 inherit;
+}
+.answer input:focus { outline: 0 }
+.answer input::placeholder { color: #a49d8f }
+
+button {
+  height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: 16px/1 inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+button.primary { min-width: 148px; background: var(--accent); border-color: var(--accent); color: #f6f4ec }
+button.ghost { color: #4a463d }
+button:disabled { opacity: .45; cursor: default }
+button:active:not(:disabled) { transform: translateY(1px) }
+
+@media (max-width: 760px) {
+  .answer { flex-basis: 100%; order: -1 }
+  button { flex: 1 1 auto; padding: 0 12px }
+  .meta { gap: 12px }
+}
