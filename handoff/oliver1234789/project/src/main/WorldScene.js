@@ -107,9 +107,51 @@ function serveFile(root, req, res) {
     serveStatic(WORLD_DIR, pathname.replace(/^\/__world/, '') || '/', res);
   } else if (pathname.startsWith('/__pet/')) {
     serveStatic(PROJECT_ROOT, pathname.slice('/__pet'.length), res);
+  } else if (pathname === '/api' || pathname.startsWith('/api/')) {
+    // 教室的聊天走 /api/chat：这里同源转发给本地聊天服务（campus/chat-service）
+    proxyChatApi(req, res);
   } else {
     serveStatic(root, pathname, res);
   }
+}
+
+/** 把 /api/** 转发到本地聊天服务；服务没起时返回可读的 JSON 错误 */
+function proxyChatApi(req, res) {
+  const target = process.env.LKS_CHAT_API || 'http://127.0.0.1:8787';
+  let upstreamUrl;
+  try {
+    upstreamUrl = new URL(req.url, target);
+  } catch (error) {
+    res.writeHead(400).end();
+    return;
+  }
+  const headers = { host: upstreamUrl.host, accept: 'application/json' };
+  if (req.headers['content-type']) headers['content-type'] = req.headers['content-type'];
+  if (req.headers['x-session-token']) headers['x-session-token'] = req.headers['x-session-token'];
+  const upstream = http.request(
+    {
+      hostname: upstreamUrl.hostname,
+      port: upstreamUrl.port || 80,
+      path: upstreamUrl.pathname + upstreamUrl.search,
+      method: req.method,
+      headers,
+    },
+    (upstreamRes) => {
+      res.writeHead(upstreamRes.statusCode || 502, withCors(upstreamRes.headers, req));
+      upstreamRes.pipe(res);
+    },
+  );
+  upstream.on('error', () => {
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: { code: 'CHAT_DOWN', message: '聊天服务未启动（127.0.0.1:8787）' } }));
+  });
+  req.pipe(upstream);
+}
+
+function withCors(headers, req) {
+  const origin = req.headers.origin;
+  if (!origin) return headers;
+  return { ...headers, 'access-control-allow-origin': origin };
 }
 
 function startServer(root) {
