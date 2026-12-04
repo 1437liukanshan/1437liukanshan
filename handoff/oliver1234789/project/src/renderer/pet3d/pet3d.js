@@ -37,9 +37,8 @@ const SIZE = Math.max(120, Math.round(num('size', 420)));
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变。
 // 取景用的是「所有 Walk 采样帧的联合包围盒」，比单帧站立高一点；
-// 258 对齐专注 GIF 的可见角色高度（320 图内 alpha bbox 约 258px），
-// 这样进出番茄钟时角色屏幕尺寸不跳变。
-const CHAR_HEIGHT_PX = num('height', Math.round((380 * SIZE) / 420));
+// 所以基准取 181，让 Idle 站姿实测落在 178–180px（分辨率 420 时）。
+const CHAR_HEIGHT_PX = num('height', Math.round((181 * SIZE) / 420));
 
 const CONFIG = {
   size: SIZE,
@@ -316,7 +315,6 @@ function frameList(frameCount, wanted) {
 async function start() {
   const canvas = document.getElementById('pet3d-canvas');
   if (!canvas) return fail('缺少 #pet3d-canvas');
-  document.documentElement.style.setProperty('--ui-scale', String(Math.min(1.83, Math.max(1, CONFIG.charHeightPx / 181))));
   const focusWork = document.getElementById('focus-work');
   const focusTimerEl = document.getElementById('focus-timer');
 
@@ -863,9 +861,10 @@ async function start() {
     const H = CONFIG.size;
     const band = visibleBand();
     const s = sizeOf(focusTimerEl, 96, 30);
-    const gifTop = H - 20 - 380;
+    const focusPx = 220;
+    const gifTop = H - 20 - focusPx;
     // 320 原图占满下半窗口：倒计时放到图内底部，避免又跑回窗口顶部
-    let top = Math.max(band.top + 8, gifTop + 380 - s.h - 6);
+    let top = Math.max(band.top + 8, gifTop + focusPx - s.h - 6);
     top = Math.min(band.bottom - s.h - 8, top);
     focusTimerEl.style.top = Math.round(top) + 'px';
   }
