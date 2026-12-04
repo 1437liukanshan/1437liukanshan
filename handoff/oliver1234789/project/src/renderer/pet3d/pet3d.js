@@ -610,7 +610,7 @@ async function start() {
   let anchorBodyBox = null; // measureBody() 缓存：头部上沿 = 身体包围盒上沿（耳尖）
   let lastLayoutAt = 0;
   const BUBBLE_GAP = 10;    // 气泡与头部间距 8~12px
-  const CHAT_GAP = 6;
+  const CHAT_GAP = 20;
   const _anchorV = new THREE.Vector3();
 
   // 「提醒我」前缀只做路由：完整的时间解析 / 落盘 / 提醒调度都在主进程
@@ -838,8 +838,9 @@ async function start() {
         top = bubbleRect.bottom + CHAT_GAP;
         if (top + s.h > band.bottom - 2) top = bubbleRect.top - CHAT_GAP - s.h;
       } else {
-        top = hb.top - BUBBLE_GAP - s.h;             // 没有气泡时直接放头上方
-        if (top < band.top + 2) top = hb.bottom + BUBBLE_GAP;
+        top = hb.top - CHAT_GAP - s.h;              // 没有气泡时直接放头上方
+        // 空间不够时贴住窗口顶边，绝不翻到脸下面
+        if (top < band.top + 2) top = band.top + 2;
       }
       // 输入框必须留在可见工作区内：最后一步 clamp
       top = Math.max(band.top + 2, Math.min(band.bottom - s.h - 2, top));
