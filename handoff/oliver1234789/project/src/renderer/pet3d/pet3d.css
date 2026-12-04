@@ -29,8 +29,8 @@ body {
   position: absolute;
   left: 50%;
   bottom: 20px;
-  width: 220px !important;
-  height: 220px !important;
+  width: 220px;
+  height: 220px;
   transform: translateX(-50%);
   object-fit: contain;
   pointer-events: none;
