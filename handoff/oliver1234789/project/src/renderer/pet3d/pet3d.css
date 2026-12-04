@@ -29,13 +29,8 @@ body {
   position: absolute;
   left: 50%;
   bottom: 20px;
-<<<<<<< HEAD
-  width: 320px;
-  height: 320px;
-=======
   width: 220px !important;
   height: 220px !important;
->>>>>>> origin/handoff/scenes-2026-12-04-oliver1234789
   transform: translateX(-50%);
   object-fit: contain;
   pointer-events: none;
