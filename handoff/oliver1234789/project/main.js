@@ -56,7 +56,7 @@ const {
   PET3D_RIGHT,
 } = require('./src/main/petGeometry');
 
-const WINDOW_WIDTH = 300;
+const WINDOW_WIDTH = 320;
 const WINDOW_HEIGHT = 400;
 const EDGE_MARGIN = 24;
 /**
