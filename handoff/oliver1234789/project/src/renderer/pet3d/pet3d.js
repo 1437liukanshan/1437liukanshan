@@ -37,13 +37,12 @@ const SIZE = Math.max(120, Math.round(num('size', 420)));
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变。
 // 取景用的是「所有 Walk 采样帧的联合包围盒」，比单帧站立高一点；
-// 所以基准取 181，让 Idle 站姿实测落在 178–180px（分辨率 420 时）。
+// 基准 181：角色/窗口比例保持老版约 0.43，窗口本身按屏幕宽度缩放。
 const CHAR_HEIGHT_PX = num('height', Math.round((181 * SIZE) / 420));
 
-const CONFIG = {
-  size: SIZE,
+const CONFIG = {  size: SIZE,
   charHeightPx: CHAR_HEIGHT_PX,
-  footInset: num('foot', 30),
+  footInset: num('foot', Math.round((30 * SIZE) / 420)),
   azimuthDeg: num('az', 0),
   // 仰角必须为 0：有仰角时「深度」会换算成屏幕 Y，转身时脚底会在基线上下来回漂 5–8px
   elevationDeg: num('el', 0),
@@ -315,6 +314,7 @@ function frameList(frameCount, wanted) {
 async function start() {
   const canvas = document.getElementById('pet3d-canvas');
   if (!canvas) return fail('缺少 #pet3d-canvas');
+  document.documentElement.style.setProperty('--ui-scale', String(Math.max(1, CONFIG.size / 350)));
   const focusWork = document.getElementById('focus-work');
   const focusTimerEl = document.getElementById('focus-timer');
 
