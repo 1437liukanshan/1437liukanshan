@@ -35,6 +35,7 @@ const WalkController = require('./src/main/WalkController');
 const CharacterFlow = require('./src/main/CharacterFlow');
 const todoFeature = require('./src/main/todo-feature');
 const FocusWindow = require('./src/main/FocusWindow');
+const worldScene = require('./src/main/WorldScene');
 const {
   facingForBounds,
   facingForBoundsHyst,
@@ -1025,6 +1026,8 @@ async function exit3D(worldId) {
     sendToRenderer({ type: 'world', action: 'enter', worldId }, { silent: true });
     setWorldMode('world');
     console.log('[3d] 退场完成');
+    // worldId === 'quit' 是「退出程序」借用了同一段门口退场，不能开教室
+    if (worldId !== 'quit') await openWorldScene(worldId);
     return true;
   } catch (error) {
     console.error('[3d] 退场失败：', error);
@@ -1937,6 +1940,15 @@ function setWorldMode(mode) {
   refreshTrayMenu();
 }
 
+/** 打开教室世界窗；找不到构建目录时窗口里会给出可读的提示，不打断退场流程 */
+async function openWorldScene(worldId) {
+  try {
+    await worldScene.open({ worldId });
+  } catch (error) {
+    console.error('[world] 打开教室场景失败：', error);
+  }
+}
+
 /** 进入情景模式：门先开 → 走到门口 → 转身背对 → 倒退进门 → 关门停一会儿 → 隐藏 */
 async function enterWorldFlow(worldId) {
   if (flowBusy) return false;
@@ -1976,10 +1988,11 @@ async function enterWorldFlow(worldId) {
     await sleep(DOOR_HOLD_MS);
     doorWindow.hide();
 
-    // 7) 交棒给现有 stub（教室场景由 B 接）
+    // 7) 交棒给教室场景：黑屏 + 加载条，教室由 classroom/dist 提供
     sendToRenderer({ type: 'world', action: 'enter', worldId }, { silent: true });
     setWorldMode('world');
-    console.log('[flow] 已进入情景模式：' + worldId + '（场景由 B 接）');
+    console.log('[flow] 已进入情景模式：' + worldId);
+    await openWorldScene(worldId);
     return true;
   } catch (error) {
     console.error('[flow] 进入情景模式失败：', error);
@@ -2659,6 +2672,8 @@ function requestWorldSwitch({ kind, source, userClick, worldId }) {
     if (CHARACTER3D) exit3D(id);
     else enterWorldFlow(id);
   } else {
+    // 先关掉教室窗，再演门口的出场动画
+    worldScene.close();
     if (CHARACTER3D) startArrival3D();
     else exitWorldFlow();
   }
@@ -2792,6 +2807,29 @@ function registerIpc() {
   ipcMain.on('pet:exit-world', () => {
     requestWorldSwitch({ kind: 'exit', source: 'ipc:2d-renderer', userClick: false });
   });
+
+  // 情景模式世界窗：窗口里的「回到桌面 / Esc」走和托盘一样的退出流程
+  worldScene.setExitHandler(() => {
+    requestWorldSwitch({ kind: 'exit', source: 'world-window', userClick: true });
+  });
+
+  // 3D 窗口请求进入情景模式（右键菜单之外的第二个入口，供快捷键与自动化调用）
+  ipcMain.on('pet3d:scenario', () => {
+    requestWorldSwitch({ kind: 'enter', source: 'pet3d', userClick: true, worldId: 'classroom' });
+  });
+
+  // 验收用：LKS_SCENARIO_AUTO=1 时等入场演完（默认 12 秒）且空闲后自动进一次情景模式
+  if (process.env.LKS_SCENARIO_AUTO === '1') {
+    const startedAt = Date.now();
+    const delay = Number(process.env.LKS_SCENARIO_DELAY || 12000);
+    const timer = setInterval(() => {
+      if (Date.now() - startedAt < delay) return;
+      if (flowBusy && Date.now() - startedAt < delay + 60000) return;
+      clearInterval(timer);
+      if (flowBusy) return;
+      requestWorldSwitch({ kind: 'enter', source: 'auto-test', userClick: true, worldId: 'classroom' });
+    }, 500);
+  }
 
   ipcMain.on('pet:set-quiet', (_event, enabled) => {
     // renderer 是 quiet 状态的发起方，这里只同步托盘勾选，不回推避免回声
