@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "name": "liukanshan-pet",
   "version": "0.2.0",
@@ -15,3 +16,22 @@
     "electron": "^33.0.0"
   }
 }
+=======
+{
+  "name": "liukanshan-pet",
+  "version": "0.2.0",
+  "private": true,
+  "description": "刘看山桌面陪伴 Agent - 桌宠表现层（透明窗 + 状态机 + 门 + 托盘）",
+  "main": "main.js",
+  "scripts": {
+    "prestart": "node scripts/build-manifest-data.js",
+    "start": "electron .",
+    "test": "node scripts/smoke-test.js",
+    "build:manifest": "node scripts/build-manifest-data.js",
+    "icon": "node scripts/make-tray-png.js"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}
+>>>>>>> origin/handoff/scenes-2026-12-04-oliver1234789

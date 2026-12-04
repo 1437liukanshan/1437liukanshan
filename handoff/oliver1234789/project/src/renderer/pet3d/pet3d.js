@@ -316,6 +316,10 @@ async function start() {
   const canvas = document.getElementById('pet3d-canvas');
   if (!canvas) return fail('缺少 #pet3d-canvas');
   const focusWork = document.getElementById('focus-work');
+  if (focusWork) {
+    focusWork.style.setProperty('width', '220px', 'important');
+    focusWork.style.setProperty('height', '220px', 'important');
+  }
   const focusTimerEl = document.getElementById('focus-timer');
 
   let renderer;
@@ -861,9 +865,10 @@ async function start() {
     const H = CONFIG.size;
     const band = visibleBand();
     const s = sizeOf(focusTimerEl, 96, 30);
-    const gifTop = H - 20 - 320;
+    const focusPx = 220;
+    const gifTop = H - 20 - focusPx;
     // 320 原图占满下半窗口：倒计时放到图内底部，避免又跑回窗口顶部
-    let top = Math.max(band.top + 8, gifTop + 320 - s.h - 6);
+    let top = Math.max(band.top + 8, gifTop + focusPx - s.h - 6);
     top = Math.min(band.bottom - s.h - 8, top);
     focusTimerEl.style.top = Math.round(top) + 'px';
   }

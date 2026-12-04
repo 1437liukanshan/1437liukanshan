@@ -27,10 +27,13 @@ for (const stream of [process.stdout, process.stderr]) {
  * 只放宽「本地文件之间互相读」，不放开网络访问，也不影响 contextIsolation / sandbox。
  * 必须在 app ready 之前设置。 */
 app.commandLine.appendSwitch('allow-file-access-from-files');
+<<<<<<< HEAD
 // 固定 1x，保证 125%/150% 缩放下和本地 100% 视觉一致。
 if (process.platform === 'win32') {
   app.commandLine.appendSwitch('force-device-scale-factor', '1');
 }
+=======
+>>>>>>> origin/handoff/scenes-2026-12-04-oliver1234789
 
 const DoorWindow = require('./src/main/DoorWindow');
 const DoorSceneWindow = require('./src/main/DoorSceneWindow');
@@ -328,7 +331,11 @@ function createWindow() {
 
   win.on('close', (event) => {
     if (isQuitting) return;
+<<<<<<< HEAD
     // 2D 临时层关闭不能退掉整个应用
+=======
+    // 2D 动作层关闭不能退掉整个应用
+>>>>>>> origin/handoff/scenes-2026-12-04-oliver1234789
     event.preventDefault();
     if (win && !win.isDestroyed()) win.hide();
   });
