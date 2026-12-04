@@ -27,6 +27,11 @@ for (const stream of [process.stdout, process.stderr]) {
  * 只放宽「本地文件之间互相读」，不放开网络访问，也不影响 contextIsolation / sandbox。
  * 必须在 app ready 之前设置。 */
 app.commandLine.appendSwitch('allow-file-access-from-files');
+// GitHub 分发版固定 1x：避免 Windows 125%/150% 缩放导致窗口内容区漂移。
+// 本地原版不受影响。
+if (process.platform === 'win32') {
+  app.commandLine.appendSwitch('force-device-scale-factor', '1');
+}
 
 const DoorWindow = require('./src/main/DoorWindow');
 const DoorSceneWindow = require('./src/main/DoorSceneWindow');
@@ -2824,8 +2829,7 @@ function registerIpc() {
     requestWorldSwitch({ kind: 'enter', source: 'pet3d', userClick: true, worldId: 'classroom' });
   });
 
-  // 验收用：LKS_SCENARIO_AUTO=1 时，等入场演完（默认 12 秒）且空闲后自动点一次
-  // 「进入情景模式」，免得自动化只能去点系统原生右键菜单。正常运行完全不注册。
+  // 验收用：LKS_SCENARIO_AUTO=1 时等入场演完（默认 12 秒）且空闲后自动进一次情景模式
   if (process.env.LKS_SCENARIO_AUTO === '1') {
     const startedAt = Date.now();
     const delay = Number(process.env.LKS_SCENARIO_DELAY || 12000);

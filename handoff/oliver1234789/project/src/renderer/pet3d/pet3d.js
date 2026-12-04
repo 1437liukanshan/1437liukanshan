@@ -861,8 +861,9 @@ async function start() {
     const H = CONFIG.size;
     const band = visibleBand();
     const s = sizeOf(focusTimerEl, 96, 30);
-    const gifTop = H - 20 - 220;
-    let top = Math.max(band.top + 8, gifTop - s.h - 10);
+    const gifTop = H - 20 - 320;
+    // 320 原图占满下半窗口：倒计时放到图内底部，避免又跑回窗口顶部
+    let top = Math.max(band.top + 8, gifTop + 320 - s.h - 6);
     top = Math.min(band.bottom - s.h - 8, top);
     focusTimerEl.style.top = Math.round(top) + 'px';
   }
