@@ -37,9 +37,9 @@ const SIZE = Math.max(120, Math.round(num('size', 420)));
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变
 // 420 窗口下角色可见高度 180px；小窗口按比例缩，保证锚点关系不变。
 // 取景用的是「所有 Walk 采样帧的联合包围盒」，比单帧站立高一点；
-// 217 对齐专注 GIF 的可见角色高度（320 图内 alpha bbox 约 217px），
+// 258 对齐专注 GIF 的可见角色高度（320 图内 alpha bbox 约 258px），
 // 这样进出番茄钟时角色屏幕尺寸不跳变。
-const CHAR_HEIGHT_PX = num('height', Math.round((320 * SIZE) / 420));
+const CHAR_HEIGHT_PX = num('height', Math.round((258 * SIZE) / 420));
 
 const CONFIG = {
   size: SIZE,
@@ -862,9 +862,9 @@ async function start() {
     const H = CONFIG.size;
     const band = visibleBand();
     const s = sizeOf(focusTimerEl, 96, 30);
-    const gifTop = H - 20 - 320;
+    const gifTop = H - 20 - 380;
     // 320 原图占满下半窗口：倒计时放到图内底部，避免又跑回窗口顶部
-    let top = Math.max(band.top + 8, gifTop + 320 - s.h - 6);
+    let top = Math.max(band.top + 8, gifTop + 380 - s.h - 6);
     top = Math.min(band.bottom - s.h - 8, top);
     focusTimerEl.style.top = Math.round(top) + 'px';
   }

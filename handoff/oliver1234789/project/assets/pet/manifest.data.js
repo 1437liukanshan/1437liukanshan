@@ -1,6 +1,6 @@
 /* 由 scripts/build-manifest-data.js 自动生成，请勿手改。
  * 源文件：assets/pet/manifest.json
- * 生成时间：2026-12-04T14:12:47.756Z
+ * 生成时间：2026-12-04T14:27:27.483Z
  */
 window.__PET_MANIFEST__ = {
   "schema": 1,
@@ -628,7 +628,7 @@ window.__PET_MANIFEST__ = {
     }
   },
   "display": {
-    "width": 320,
-    "height": 320
+    "width": 318,
+    "height": 318
   }
 };
