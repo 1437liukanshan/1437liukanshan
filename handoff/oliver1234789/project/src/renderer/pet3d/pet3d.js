@@ -39,7 +39,7 @@ const SIZE = Math.max(120, Math.round(num('size', 420)));
 // 取景用的是「所有 Walk 采样帧的联合包围盒」，比单帧站立高一点；
 // 258 对齐专注 GIF 的可见角色高度（320 图内 alpha bbox 约 258px），
 // 这样进出番茄钟时角色屏幕尺寸不跳变。
-const CHAR_HEIGHT_PX = num('height', Math.round((258 * SIZE) / 420));
+const CHAR_HEIGHT_PX = num('height', Math.round((380 * SIZE) / 420));
 
 const CONFIG = {
   size: SIZE,

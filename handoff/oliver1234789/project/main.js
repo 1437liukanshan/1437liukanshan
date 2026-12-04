@@ -55,8 +55,8 @@ const {
   PET3D_RIGHT,
 } = require('./src/main/petGeometry');
 
-const WINDOW_WIDTH = 320;
-const WINDOW_HEIGHT = 400;
+const WINDOW_WIDTH = 380;
+const WINDOW_HEIGHT = 420;
 const EDGE_MARGIN = 24;
 /**
  * 3D 角色开关：默认启用。
