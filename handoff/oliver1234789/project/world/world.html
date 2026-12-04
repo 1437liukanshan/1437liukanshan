@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>情景模式 · 教室</title>
+    <link rel="stylesheet" href="world.css" />
+  </head>
+  <body>
+    <iframe id="scene" title="教室场景"></iframe>
+
+    <div id="overlay" class="overlay">
+      <p id="tip" class="tip">正在进入教室…</p>
+      <div class="bar"><i id="fill"></i></div>
+    </div>
+
+    <div id="chrome" class="chrome" hidden>
+      <button id="exit" type="button" title="回到桌面（Esc）">回到桌面 <span>Esc</span></button>
+    </div>
+
+    <script src="world.js"></script>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+:root {
+  color-scheme: dark;
+  --ink: #f4efe4;
+  --muted: #8f897d;
+  --track: #1b1b1b;
+  --fill: #f2ead8;
+}
+
+* { box-sizing: border-box }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+
+body.ready #scene { opacity: 1 }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #000;
+  opacity: 1;
+  transition: opacity .42s ease;
+}
+
+.overlay.hidden { opacity: 0 }
+
+.tip {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: calc(9% + 22px);
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+
+.bar {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 9%;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--fill);
+  transition: width .24s ease;
+}
+
+.overlay.error .bar i { background: #b4574a }
+.overlay.error .tip { color: #d9a79e }
+
+.chrome {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 3;
+}
+
+.chrome button {
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: #efe8da;
+  background: #191919cc;
+  border: 1px solid #ffffff2e;
+  border-radius: 7px;
+  padding: 7px 12px;
+  cursor: pointer;
+  opacity: .72;
+  transition: opacity .2s ease, background .2s ease;
+}
+
+.chrome button:hover { opacity: 1; background: #232323e6 }
+.chrome button span { color: #9d968a; margin-left: 4px; font-size: 11px }

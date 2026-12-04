@@ -40,6 +40,10 @@ contextBridge.exposeInMainWorld('pet3d', {
   contextMenu() {
     safeSend('pet3d:context-menu');
   },
+  // 进入情景模式（和右键菜单同一入口；方便快捷键/自动化调用）
+  scenario() {
+    safeSend('pet3d:scenario');
+  },
   tap(payload) {
     safeSend('pet3d:tap', payload || {});
   },

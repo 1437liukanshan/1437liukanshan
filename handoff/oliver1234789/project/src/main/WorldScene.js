@@ -1,0 +1,230 @@
+/* 情景模式世界窗
+ *
+ * 宠物进门动画结束后调用 open()：
+ *   黑屏 + 底部加载条 → 本地静态服务把 classroom/dist 交给 iframe → 加载完成淡出黑屏
+ * 托盘「退出情景模式」或窗口里的「回到桌面」调用 close()，之后走原有的门口退场动画。
+ *
+ * 教室构建目录解析顺序：
+ *   1. 环境变量 LKS_CLASSROOM_DIST
+ *   2. <本项目>/classroom/dist（随包拷贝）
+ *   3. <仓库根>/classroom/dist（团队仓库里两个目录并列时）
+ */
+const { BrowserWindow, ipcMain } = require('electron');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const WORLD_DIR = path.resolve(__dirname, '../../world');
+const PRELOAD = path.resolve(__dirname, '../../world-preload.js');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon',
+  '.wasm': 'application/wasm',
+};
+
+let win = null;
+let server = null;
+let port = 0;
+let exitHandler = null;
+let closingByCode = false;
+
+function findRepoRoot(start) {
+  let dir = start;
+  for (let i = 0; i < 8; i += 1) {
+    try {
+      if (fs.existsSync(path.join(dir, '.git'))) return dir;
+    } catch (error) {
+      // 忽略：权限或路径异常时继续往上找
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return null;
+}
+
+function resolveDist() {
+  const repoRoot = findRepoRoot(__dirname);
+  const candidates = [
+    process.env.LKS_CLASSROOM_DIST,
+    path.resolve(__dirname, '../../classroom/dist'),
+    repoRoot ? path.join(repoRoot, 'classroom', 'dist') : null,
+  ].filter(Boolean);
+  for (const dir of candidates) {
+    try {
+      if (fs.statSync(path.join(dir, 'index.html')).isFile()) return dir;
+    } catch (error) {
+      // 继续下一个候选
+    }
+  }
+  return null;
+}
+
+function serveStatic(root, pathname, res) {
+  let file = path.join(root, pathname === '/' ? 'index.html' : pathname);
+  if (!file.startsWith(root)) {
+    res.writeHead(403).end();
+    return;
+  }
+  try {
+    if (!fs.statSync(file).isFile()) throw new Error('not a file');
+  } catch (error) {
+    // SPA 回退
+    file = path.join(root, 'index.html');
+  }
+  res.writeHead(200, {
+    'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
+    'cache-control': 'no-store',
+  });
+  fs.createReadStream(file).pipe(res);
+}
+
+function serveFile(root, req, res) {
+  let pathname;
+  try {
+    pathname = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch (error) {
+    res.writeHead(400).end();
+    return;
+  }
+  // 世界窗的壳页面和教室同源：/__world/* 走 pet 的 world 目录，其余走 classroom/dist
+  if (pathname === '/__world' || pathname.startsWith('/__world/')) {
+    serveStatic(WORLD_DIR, pathname.replace(/^\/__world/, '') || '/', res);
+  } else {
+    serveStatic(root, pathname, res);
+  }
+}
+
+function startServer(root) {
+  return new Promise((resolve, reject) => {
+    server = http.createServer((req, res) => serveFile(root, req, res));
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      port = server.address().port;
+      resolve(port);
+    });
+  });
+}
+
+function stopServer() {
+  if (!server) return;
+  try {
+    server.close();
+  } catch (error) {
+    // 关闭失败不影响主流程
+  }
+  server = null;
+  port = 0;
+}
+
+async function open(options) {
+  const opts = options || {};
+  if (win && !win.isDestroyed()) {
+    win.show();
+    win.focus();
+    return true;
+  }
+
+  const dist = resolveDist();
+  let sceneUrl = '';
+  let error = '';
+  if (!dist) {
+    error = '没有找到教室构建：请在 classroom/ 执行 npm run build，或设置 LKS_CLASSROOM_DIST。';
+  } else {
+    try {
+      const p = await startServer(dist);
+      sceneUrl = 'http://127.0.0.1:' + p + '/__world/world.html?scene=%2F';
+      console.log('[world] 教室来自 ' + dist + '（127.0.0.1:' + p + '）');
+    } catch (error_) {
+      error = '教室资源服务启动失败：' + (error_ && error_.message ? error_.message : error_);
+      stopServer();
+    }
+  }
+
+  win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    show: false,
+    frame: false,
+    backgroundColor: '#000000',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: PRELOAD,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  win.setMenuBarVisibility(false);
+
+  win.on('closed', () => {
+    const byCode = closingByCode;
+    closingByCode = false;
+    win = null;
+    stopServer();
+    // 用户直接关窗（Alt+F4）时也要把宠物接回来，否则它会一直藏门后
+    if (!byCode && exitHandler) exitHandler();
+  });
+
+  if (sceneUrl) {
+    await win.loadURL(sceneUrl);
+  } else {
+    await win.loadFile(path.join(WORLD_DIR, 'world.html'), {
+      query: { scene: '', world: String(opts.worldId || 'classroom'), error },
+    });
+  }
+
+  win.maximize();
+  win.show();
+  win.focus();
+  return true;
+}
+
+function close() {
+  if (win && !win.isDestroyed()) {
+    closingByCode = true;
+    win.close();
+  }
+  win = null;
+  stopServer();
+}
+
+function isOpen() {
+  return Boolean(win && !win.isDestroyed());
+}
+
+function setExitHandler(handler) {
+  exitHandler = typeof handler === 'function' ? handler : null;
+}
+
+ipcMain.on('world:exit', () => {
+  if (exitHandler) exitHandler();
+  else close();
+});
+
+ipcMain.on('world:ready', () => {
+  console.log('[world] 教室场景已加载');
+});
+
+ipcMain.on('world:error', (_event, message) => {
+  console.error('[world] 场景加载出错：', String(message || ''));
+});
+
+module.exports = {
+  open,
+  close,
+  isOpen,
+  setExitHandler,
+  resolveDist,
+};
