@@ -40,8 +40,7 @@ const SIZE = Math.max(120, Math.round(num('size', 420)));
 // 基准 181：角色/窗口比例保持老版约 0.43，窗口本身按屏幕宽度缩放。
 const CHAR_HEIGHT_PX = num('height', Math.round((181 * SIZE) / 420));
 
-const CONFIG = {
-  size: SIZE,
+const CONFIG = {  size: SIZE,
   charHeightPx: CHAR_HEIGHT_PX,
   footInset: num('foot', Math.round((30 * SIZE) / 420)),
   azimuthDeg: num('az', 0),
@@ -315,6 +314,7 @@ function frameList(frameCount, wanted) {
 async function start() {
   const canvas = document.getElementById('pet3d-canvas');
   if (!canvas) return fail('缺少 #pet3d-canvas');
+  document.documentElement.style.setProperty('--ui-scale', String(CONFIG.size / 420));
   const focusWork = document.getElementById('focus-work');
   const focusTimerEl = document.getElementById('focus-timer');
 
