@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file: data:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'self' file: blob:; font-src 'self' file: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>刘看山 3D 预览</title>
+    <link rel="stylesheet" href="./src/renderer/character/character3d.css" />
+  </head>
+  <body>
+    <!-- 只做角色预览：透明画布 + 失败时的 2D 回退 -->
+    <canvas id="character-canvas" width="420" height="420"></canvas>
+    <img id="fallback-pet" src="./assets/pet/idle.gif" alt="" />
+    <div id="guide"></div>
+
+    <script type="module" src="./src/renderer/character/character3d.js"></script>
+  </body>
+</html>
