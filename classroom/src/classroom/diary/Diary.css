@@ -1,0 +1,53 @@
+/* Private diary: HTML page projected onto the 3D desk page. */
+.diary-layer{position:absolute;inset:0;pointer-events:none;z-index:6}
+.diary-sheet{
+  position:absolute;left:0;top:0;transform-origin:0 0;
+  color:#33322c;font-family:"KaiTi","STKaiti",serif;
+  background:
+    radial-gradient(120% 90% at 50% 0%,#fbf5e6 0%,#f6eedb 55%,#efe5cd 100%);
+  border-radius:3px;
+  box-shadow:0 18px 46px #1d171244,0 2px 0 #ffffff88 inset,0 -18px 40px #b9a88222 inset;
+  overflow:hidden;
+}
+.diary-sheet::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#00000000 0%,#00000000 47.4%,#8a7a5c22 50%,#00000000 52.6%);
+}
+.diary-head{
+  position:absolute;left:52px;right:48px;top:26px;display:flex;justify-content:space-between;
+  font-size:15px;color:#94886f;letter-spacing:.06em;
+}
+.diary-mode{position:absolute;right:46px;top:56px;display:flex;align-items:center;gap:6px;font-size:13px;color:#8d8067;z-index:2}
+.diary-mode>button{display:flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid #d3c6aa;border-radius:14px;background:#f7efdc;color:#6f6350;font:inherit;font-size:13px;cursor:pointer}
+.diary-mode>button.on{background:#5b5140;color:#f7efdc;border-color:#5b5140}
+.diary-write{
+  position:absolute;left:52px;right:48px;top:88px;bottom:76px;
+  background:repeating-linear-gradient(180deg,transparent 0 31px,#ccd4cb55 31px 32px);
+  border-radius:2px;
+}
+.diary-input,.diary-fade{
+  position:absolute;inset:0;margin:0;padding:0;border:0;outline:0;background:transparent;
+  font:20px/32px "KaiTi","STKaiti","楷体",serif;letter-spacing:0;
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;overflow:hidden;
+}
+.diary-input{resize:none;color:#2f3038;caret-color:#2f3440}
+.diary-input::selection{background:#d9c9a6}
+.diary-fade{pointer-events:none;color:#2f3038}
+.diary-foot{position:absolute;left:48px;bottom:22px;display:flex;align-items:center;gap:10px;font-size:13px;color:#94886f}
+.diary-side{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:#a2957c}
+.diary-tools{position:absolute;right:46px;bottom:20px;display:flex;align-items:center;gap:6px;font-size:12px;color:#94886f}
+.diary-icon{display:grid;place-items:center;min-width:26px;height:26px;padding:2px 5px;font-size:18px;line-height:1;color:#6f6350;background:transparent;border:0;border-radius:5px;cursor:pointer}
+.diary-icon:hover{background:#e8ddc5}
+.diary-icon:disabled{opacity:.3;cursor:default}
+.diary-text{padding:4px 7px;font:inherit;font-size:12px;color:#7d7059;background:transparent;border:0;border-radius:5px;cursor:pointer}
+.diary-text:hover{background:#e8ddc5}
+.diary-delay{display:flex;align-items:center;gap:4px;font-size:12px}
+.diary-delay select{font:inherit;font-size:12px;color:#6f6350;background:#f3ead6;border:1px solid #d3c6aa;border-radius:4px;padding:1px 3px}
+.diary-ai{display:flex;align-items:center;gap:4px;font-size:11px;color:#8d8067;cursor:pointer}
+.diary-ai input{margin:0;accent-color:#8a7550}
+.diary-count{font-size:12px;color:#a2957c}
+.diary-full{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:12px;color:#a35a45;letter-spacing:.04em}
+.diary-entry{position:absolute;right:clamp(14px,2.5vw,38px);top:150px;background:#3a3226f2;border:1px solid #c0ab86;color:#fff0d3}
+main.diary-open header,main.diary-open footer{display:none}
+main.diary-open .game-entry,main.diary-open .game-controls,main.diary-open .note-demo,
+main.diary-open .invite-setting,main.diary-open .write-note,main.diary-open .chat-panel{display:none}
