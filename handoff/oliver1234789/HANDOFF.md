@@ -221,7 +221,7 @@ node scripts/todo-e2e.js
 - `assets/pet/focus_work.webp`：打字循环（已裁掉开头/结尾和灯泡段）
 - `assets/pet/focus_exit.webp`：冒灯泡、收电脑、站起
 
-> 这三张是 220×220 原生尺寸的动画 WebP，页面按 1:1 显示，避免 320→220 二次缩放发糊。旧的 `focus_*.gif` 仅保留作历史/回退，不再被页面引用。
+> 这三张是 320×320 原生尺寸的动画 WebP，页面按 1:1 显示，和动作 GIF 同尺寸；旧的 `focus_*.gif` 仅保留作历史/回退，不再被页面引用。
 
 ## 5. 交互链路
 
