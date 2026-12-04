@@ -86,7 +86,7 @@ export default function Office(){
     </Canvas></section><header><span>刘看山的平行世界</span><h1>共享办公室</h1></header>
     <footer><div className="caption"><strong>刘看山的工位</strong><span>拖动环顾 · 滚轮拉近</span></div><nav>
       <button className="office-chat" onClick={()=>setChatting(true)}>和刘看山聊天</button><a className="office-link" href="./">回到教室</a></nav></footer>
-    {chatting&&<ClassroomChat opening="来啦？我把旁边的椅子拉过来了。坐会儿？" reply={officeReply} context="办公室" onEnd={()=>setChatting(false)}/>}
+    {chatting&&<ClassroomChat apiScene="office" opening="来啦？我把旁边的椅子拉过来了。坐会儿？" reply={officeReply} context="办公室" onEnd={()=>setChatting(false)}/>}
   </main>
 }
 

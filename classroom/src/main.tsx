@@ -151,6 +151,7 @@ function App() {
       <button onClick={()=>setConversation('closed')}>等下课吧</button>
     </section>}
     {(conversation==='tapChat'||conversation==='invitedChat')&&view==='seated'&&<div hidden={inGame}><ClassroomChat
+      apiScene="campus"
       onGame={{rps:startRps,gomoku:startGame,draw:startDrawGuess}}
       opening={conversation==='invitedChat'?lessonInvitationOpening:undefined}
       onEnd={()=>setConversation('closed')}/></div>}

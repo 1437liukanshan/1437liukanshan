@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { localReply, type Message, type ReplyProvider } from './classroomDialogue'
+import { checkChatService, createServiceReply, type ChatScene } from './chatService'
 
 const games = [
   {id: 'rps', text: '要不要来把剪刀石头布？'},
@@ -7,11 +8,23 @@ const games = [
   {id: 'draw', text: '你画，我猜，怎么样？'},
 ] as const
 type GameActions = Record<typeof games[number]['id'], () => void>
+type LinkState = 'checking' | 'service' | 'local'
 
-export function ClassroomChat({onEnd,reply=localReply,opening='嗯？我听着呢。你想说什么？',context='教室',onGame}:{onEnd:()=>void,onGame?:GameActions,reply?:ReplyProvider,opening?:string,context?:'教室'|'办公室'}){
+const linkLabel: Record<LinkState, string> = {
+  checking: '正在连接聊天服务…',
+  service: '本地聊天服务',
+  local: '本地模拟对话（服务未启动）',
+}
+
+export function ClassroomChat({onEnd,reply=localReply,opening='嗯？我听着呢。你想说什么？',context='教室',onGame,apiScene}:{onEnd:()=>void,onGame?:GameActions,reply?:ReplyProvider,opening?:string,context?:'教室'|'办公室',apiScene?:ChatScene}){
   const [history,setHistory]=useState<Message[]>([{role:'companion',text:opening}])
   const [draft,setDraft]=useState('')
   const [officeInvite,setOfficeInvite]=useState(false)
+  const [link,setLink]=useState<LinkState>(apiScene?'checking':'local')
+  const [provider,setProvider]=useState('')
+  const serviceReply=useRef<ReplyProvider|null>(null)
+  if(apiScene&&!serviceReply.current)serviceReply.current=createServiceReply(apiScene)
+
   function say(text:string,answer?:string){
     setError('')
     setHistory(current=>{
@@ -27,6 +40,16 @@ export function ClassroomChat({onEnd,reply=localReply,opening='嗯？我听着�
   const field=useRef<HTMLInputElement>(null)
   useEffect(()=>()=>request.current?.abort(),[])
   useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[history,busy,error])
+  useEffect(()=>{
+    if(!apiScene)return
+    const controller=new AbortController()
+    checkChatService(controller.signal).then(result=>{
+      if(controller.signal.aborted)return
+      setLink(result.ok?'service':'local')
+      setProvider(result.provider)
+    })
+    return()=>controller.abort()
+  },[apiScene])
   async function submit(e:FormEvent){
     e.preventDefault()
     const text=draft.trim()
@@ -35,19 +58,23 @@ export function ClassroomChat({onEnd,reply=localReply,opening='嗯？我听着�
     request.current=controller
     const next:Message[]=[...history,{role:'user',text}]
     setHistory(next);setDraft('');setBusy(true);setError('')
+    const talk:ReplyProvider=link==='service'&&serviceReply.current?serviceReply.current:reply
     try{
-      const answer=await reply(next,controller.signal)
+      const answer=await talk(next,controller.signal)
       if(!controller.signal.aborted)setHistory([...next,{role:'companion',text:answer}])
     }catch{
       if(!controller.signal.aborted){
-        setHistory(history);setDraft(text);setError('这句没送到，再发一次吧。')
+        setHistory(history);setDraft(text)
+        setLink('local')
+        setError('这句没送到，再发一次吧。')
       }
     }finally{
       if(!controller.signal.aborted){request.current=null;setBusy(false);field.current?.focus()}
     }
   }
+  const linkText=link==='service'&&provider?(provider==='mock'?'本地聊天服务 · 模拟回复':'本地聊天服务 · 真实模型'):linkLabel[link]
   return <section className="chat-panel" aria-label="和刘看山聊天">
-    <div className="chat-heading"><h2>刘看山</h2><small>本地模拟对话</small>
+    <div className="chat-heading"><h2>刘看山</h2><small data-link={link}>{linkText}</small>
       <button onClick={onEnd}>结束聊天</button></div>
     <div className="chat-log" role="log" aria-label={context==='办公室'?'工位对话':'课堂悄悄话'} ref={log}>
       {history.map((m,i)=><p className={'chat-line '+m.role} key={i}>
