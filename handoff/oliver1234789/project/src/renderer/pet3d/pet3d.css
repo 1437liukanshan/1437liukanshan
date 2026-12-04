@@ -315,3 +315,34 @@ body[data-guide='1'] #guide {
   from { transform: scale(0.4); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+
+/* 聊天 UI 按角色高度等比缩放：本地 181px 角色配 244px 聊天框，
+   258px 角色要 1.425x，否则相对显得小。 */
+:root { --ui-scale: 1; }
+
+.mood-chat {
+  gap: calc(6px * var(--ui-scale));
+  padding: calc(7px * var(--ui-scale));
+  border-radius: calc(14px * var(--ui-scale));
+}
+
+.mood-chat-row { gap: calc(6px * var(--ui-scale)); }
+
+.mood-chat-hint {
+  max-width: calc(244px * var(--ui-scale));
+  padding: 0 calc(2px * var(--ui-scale));
+  font-size: calc(10px * var(--ui-scale));
+}
+
+.mood-chat-input {
+  width: calc(168px * var(--ui-scale));
+  padding: calc(6px * var(--ui-scale)) calc(9px * var(--ui-scale));
+  border-radius: calc(8px * var(--ui-scale));
+  font-size: calc(13px * var(--ui-scale));
+}
+
+.mood-chat-send {
+  padding: calc(6px * var(--ui-scale)) calc(12px * var(--ui-scale));
+  border-radius: calc(8px * var(--ui-scale));
+  font-size: calc(13px * var(--ui-scale));
+}
