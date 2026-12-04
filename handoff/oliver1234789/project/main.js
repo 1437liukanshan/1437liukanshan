@@ -27,6 +27,11 @@ for (const stream of [process.stdout, process.stderr]) {
  * 只放宽「本地文件之间互相读」，不放开网络访问，也不影响 contextIsolation / sandbox。
  * 必须在 app ready 之前设置。 */
 app.commandLine.appendSwitch('allow-file-access-from-files');
+// 桌面宠物按 420×420 CSS 坐标做走位、门和脚底对齐；Windows 125%/150%
+// 缩放会让 BrowserWindow 内容区变成 542/658 且比例漂移，直接固定 1x。
+if (process.platform === 'win32') {
+  app.commandLine.appendSwitch('force-device-scale-factor', '1');
+}
 
 const DoorWindow = require('./src/main/DoorWindow');
 const DoorSceneWindow = require('./src/main/DoorSceneWindow');
