@@ -5,6 +5,7 @@
 const {
   app,
   BrowserWindow,
+  Notification,
   Tray,
   Menu,
   nativeImage,
@@ -839,6 +840,7 @@ async function enterIdle3d() {
   setPet3dInteractive(true);
   scheduleIdle3d();
   // 启动：入场原地转身结束后量一次当前朝向的真实身体盒，供左右 clamp 使用
+  scheduleSceneInvite();
   scheduleClampBodyMeasure('arrival', IDLE_TURN_MS + CLAMP_BODY_SETTLE_MS);
   console.log('[3d] 桌面待机 = 3D Idle（' +
     (idle3dFacing === 'right' ? '右前 3/4 / 朝右' : '左前 3/4 / 朝左') +
@@ -1583,6 +1585,12 @@ async function play2dActionWithJump(name) {
 const E2E_IDLE_MS = Number(process.env.LKS_E2E_IDLE_MS) || 0;
 // 第一次 15s，之后每次 10s；LKS_E2E_IDLE_MS 供验收统一覆盖两种间隔
 const IDLE3D_FIRST_MS = E2E_IDLE_MS || 15 * 1000;
+/** 桌面待机 60s：主动邀请用户去看看教室或办公室 */
+const SCENE_INVITE_MS = E2E_IDLE_MS || 60 * 1000;
+let sceneInviteTimer = null;
+let sceneInviteUntil = 0;
+let sceneInviteTarget = 'classroom';
+let sceneInviteNext = 'classroom';
 const IDLE3D_REPEAT_MS = E2E_IDLE_MS || 10 * 1000;
 const IDLE3D_TURN_BACK_MS = 2600;
 
@@ -1781,6 +1789,50 @@ function idle3dCanFire() {
   );
 }
 
+function stopSceneInvite() {
+  if (sceneInviteTimer) { clearTimeout(sceneInviteTimer); sceneInviteTimer = null; }
+}
+
+function scheduleSceneInvite() {
+  stopSceneInvite();
+  if (process.env.LKS_E2E === '1' && process.env.LKS_E2E_DISABLE_IDLE === '1') return;
+  if (worldMode !== 'desktop' || quietMode) return;
+  sceneInviteTimer = setTimeout(() => {
+    sceneInviteTimer = null;
+    fireSceneInvite();
+  }, SCENE_INVITE_MS);
+  console.log('[invite] ' + Math.round(SCENE_INVITE_MS / 1000) + 's 后主动邀请');
+}
+
+function fireSceneInvite() {
+  if (worldMode !== 'desktop' || quietMode) return;
+  if (Date.now() < sceneInviteUntil) return;
+  if (!pet3dWindow || pet3dWindow.isDestroyed() || !pet3dWindow.isVisible()) return;
+  const classroom = sceneInviteNext !== 'office';
+  sceneInviteTarget = classroom ? 'classroom' : 'office';
+  sceneInviteNext = classroom ? 'office' : 'classroom';
+  sceneInviteUntil = Date.now() + 20000;
+  const body = classroom ? '要不要回教室坐一会儿？点我一下，或者点这条通知。' : '去办公室看看十年后的我？点我一下，或者点这条通知。';
+  // 系统通知：比窗口气泡可靠，点通知直接进场景
+  try {
+    if (Notification.isSupported()) {
+      const notice = new Notification({ title: '刘看山', body, silent: true });
+      notice.on('click', () => {
+        if (worldMode !== 'desktop') return;
+        stopSceneInvite();
+        console.log('[invite] 通知点击进入 ' + sceneInviteTarget);
+        openWorldScene(sceneInviteTarget).catch((error) => console.error('[invite] 进入失败：', error));
+      });
+      notice.show();
+      console.log('[invite] 系统通知已发出 ' + sceneInviteTarget);
+    }
+  } catch (error) {
+    console.error('[invite] 通知失败：', error);
+  }
+  pet3dWindow.webContents.send('pet3d:command', { type: 'todo-bubble', text: body, durationMs: 15000 });
+  console.log('[invite] 主动邀请 ' + sceneInviteTarget);
+}
+
 function stopIdle3dTimers() {
   idle3dToken += 1; // 让所有在途回调失效
   if (idle3dTimer) clearTimeout(idle3dTimer);
@@ -1828,10 +1880,12 @@ function scheduleIdle3d() {
 /** 任何用户交互：立刻取消当前自发动作，并从这一刻重新计时 */
 function noteInteraction(reason) {
   cancelIdle3dAction();
+  stopSceneInvite();
   idle3dHasPlayed = false;
   lastIdle3dKind = null;
   lastIdle3dActionName = null;
   scheduleIdle3d();
+  scheduleSceneInvite();
   if (reason) console.log('[3d] interaction (' + reason + ')');
 }
 
@@ -1946,6 +2000,8 @@ async function runIdle3dAction(options) {
 
 function setWorldMode(mode) {
   worldMode = mode === 'world' ? 'world' : 'desktop';
+  if (worldMode === 'desktop') scheduleSceneInvite();
+  else stopSceneInvite();
   refreshTrayMenu();
 }
 
@@ -2949,6 +3005,15 @@ function registerIpc() {
 
   ipcMain.on('pet3d:tap', (_event, payload) => {
     if (!is3dLayer() || !pet3dWindow.isVisible()) return;
+    // 主动邀请期间点一下角色 = 接受邀请，直接进场景
+    if (sceneInviteUntil && Date.now() < sceneInviteUntil) {
+      const target = sceneInviteTarget;
+      sceneInviteUntil = 0;
+      stopSceneInvite();
+      console.log('[invite] 接受邀请 ' + target);
+      openWorldScene(target).catch((error) => console.error('[invite] 进入失败：', error));
+      return;
+    }
     noteInteraction('tap');
     // 气泡 / 聊天要贴到头部并在窗口顶部出屏时翻转：先把窗口的屏幕位置同步给页面
     pushPet3dViewport();

@@ -28,6 +28,7 @@ export function ClassroomChat({onEnd,reply=localReply,opening='嗯？我听着�
   if(apiScene&&!serviceReply.current)serviceReply.current=createServiceReply(apiScene)
 
   function say(text:string,answer?:string){
+    lastUserAt.current=Date.now();nudgeCount.current=0
     setError('')
     setHistory(current=>{
       const next:Message[]=[...current,{role:'user',text}]
@@ -38,6 +39,24 @@ export function ClassroomChat({onEnd,reply=localReply,opening='嗯？我听着�
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const request=useRef<AbortController|null>(null)
+  // 用户 60 秒不说话，刘看山主动找话（最多 3 次，按场景换口吻）
+  const lastUserAt=useRef(Date.now())
+  const nudgeCount=useRef(0)
+  useEffect(()=>{
+    const lines=context==='办公室'
+      ? ['忙完了吗？','茶水间还有乌龙，去不去？','老板刚走过去，吓我一跳。']
+      : ['你还在吗？','刚窗外有只鸟一直在叫。','要不……放学去小卖部？']
+    const id=window.setInterval(()=>{
+      if(request.current||busy)return
+      if(Date.now()-lastUserAt.current<60000)return
+      if(nudgeCount.current>=lines.length)return
+      const line=lines[nudgeCount.current]
+      nudgeCount.current+=1
+      lastUserAt.current=Date.now()
+      setHistory(current=>[...current,{role:'companion',text:line}])
+    },4000)
+    return ()=>window.clearInterval(id)
+  },[busy,context])
   const log=useRef<HTMLDivElement>(null)
   const field=useRef<HTMLInputElement>(null)
   useEffect(()=>()=>request.current?.abort(),[])
@@ -66,6 +85,7 @@ export function ClassroomChat({onEnd,reply=localReply,opening='嗯？我听着�
     e.preventDefault()
     const text=draft.trim()
     if(!text || request.current || busy)return
+    lastUserAt.current=Date.now();nudgeCount.current=0
     const controller=new AbortController()
     request.current=controller
     const next:Message[]=[...history,{role:'user',text}]
