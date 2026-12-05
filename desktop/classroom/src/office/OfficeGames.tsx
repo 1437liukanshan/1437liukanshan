@@ -10,7 +10,13 @@ function GameFrame({title,hint,onClose,children}:{title:string;hint:string;onClo
   </section>
 }
 
-const WHACK_ITEMS=['刷手机','看视频','泡咖啡','吃零食','逛淘宝','回私聊','看球赛','打游戏','摸鱼']
+const WHACK_ITEMS=['刷手机','看视频','泡咖啡','吃零食','逛淘宝','回私聊','看球赛','打游戏','摸鱼','翻毕业照']
+const PHOTO_ITEM=WHACK_ITEMS.indexOf('翻毕业照')
+const PHOTO_LINES=['别看了，那年夏天。','照片里我还戴着红领巾。','这张是高三毕业那天拍的。']
+const KEEPSAKE_LINES:Record<number,string>={
+  17:'那张纸条你还留着啊……我以为早扔了。',
+  18:'毕业照我也有同一张，背面写着「别忘了我」。',
+}
 
 export function OfficeWhack({onClose}:{onClose:()=>void}){
   const [holes,setHoles]=useState<({item:number;until:number}|null)[]>(()=>Array(9).fill(null))
@@ -19,6 +25,7 @@ export function OfficeWhack({onClose}:{onClose:()=>void}){
   const [time,setTime]=useState(60)
   const [combo,setCombo]=useState(0)
   const [boss,setBoss]=useState(0)
+  const [line,setLine]=useState('')
   const [phase,setPhase]=useState<'ready'|'play'|'over'>('ready')
   const spawnAt=useRef(0)
   const bossAt=useRef(12000)
@@ -87,8 +94,13 @@ export function OfficeWhack({onClose}:{onClose:()=>void}){
     setHoles(prev=>{
       if(!prev[i])return prev
       const next=prev.slice();next[i]=null
-      setScore(s=>s+10+Math.min(25,combo*5))
-      setCombo(c=>c+1)
+      if(prev[i]!.item===PHOTO_ITEM){
+        setLine(PHOTO_LINES[Math.floor(Math.random()*PHOTO_LINES.length)])
+        setScore(s=>s+5)
+      }else{
+        setScore(s=>s+10+Math.min(25,combo*5))
+        setCombo(c=>c+1)
+      }
       return next
     })
   }
@@ -104,6 +116,7 @@ export function OfficeWhack({onClose}:{onClose:()=>void}){
       <span>剩余 <b>{Math.ceil(time)}s</b></span><span>命 <b>{'♥'.repeat(lives)||'—'}</b></span>
       <span>最高 <b>{Math.max(best,score)}</b></span>
     </div>
+    {line&&<p className="office-line">{line}</p>}
     {boss>0&&<div className="office-boss">老板路过！快收起来</div>}
     <div className="office-grid">
       {holes.map((h,i)=><button key={i} className={'office-hole'+(h?' up':'')} onClick={()=>h?hit(i):emptyHit()}>
@@ -130,6 +143,7 @@ const TIDY_ITEMS:{id:number;label:string;cat:TidyCat}[]=[
   {id:10,label:'耳机',cat:'misc'},{id:11,label:'护手霜',cat:'misc'},{id:12,label:'抱枕',cat:'misc'},
   {id:13,label:'零食袋',cat:'trash'},{id:14,label:'快递盒',cat:'trash'},{id:15,label:'空水瓶',cat:'trash'},
   {id:16,label:'用过的便签',cat:'trash'},
+  {id:17,label:'高中的纸条',cat:'misc'},{id:18,label:'毕业照',cat:'misc'},
 ]
 const BINS:{cat:TidyCat;label:string;hint:string}[]=[
   {cat:'file',label:'抽屉',hint:'文件类'},{cat:'misc',label:'柜子',hint:'杂物'},{cat:'trash',label:'垃圾桶',hint:'垃圾'},
@@ -142,6 +156,7 @@ export function OfficeTidy({onClose}:{onClose:()=>void}){
   const [wrong,setWrong]=useState(0)
   const [time,setTime]=useState(90)
   const [phase,setPhase]=useState<'ready'|'play'|'over'>('ready')
+  const [line,setLine]=useState('')
 
   useEffect(()=>{
     if(phase!=='play')return
@@ -160,7 +175,10 @@ export function OfficeTidy({onClose}:{onClose:()=>void}){
     if(phase!=='play'||selected===null)return
     const item=TIDY_ITEMS.find(i=>i.id===selected)
     if(!item)return
-    if(item.cat===cat){setSorted(s=>[...s,item.id]);setScore(v=>v+10);setSelected(null)}
+    if(item.cat===cat){
+      setSorted(s=>[...s,item.id]);setScore(v=>v+10);setSelected(null)
+      if(KEEPSAKE_LINES[item.id])setLine(KEEPSAKE_LINES[item.id])
+    }
     else{setWrong(v=>v+1);setTime(t=>Math.max(0,t-3));setSelected(null)}
   }
   useEffect(()=>{if(phase==='play'&&remaining.length===0)setPhase('over')},[remaining.length,phase])
@@ -170,6 +188,7 @@ export function OfficeTidy({onClose}:{onClose:()=>void}){
       <span>得分 <b>{score}</b></span><span>剩余 <b>{Math.ceil(time)}s</b></span>
       <span>放错 <b>{wrong}</b></span><span>还剩 <b>{remaining.length}</b> 件</span>
     </div>
+    {line&&<p className="office-line">{line}</p>}
     <div className="office-tidy">
       <div className="office-items">
         {remaining.map(i=><button key={i.id} className={'office-item'+(selected===i.id?' selected':'')}

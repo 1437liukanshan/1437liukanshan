@@ -55,6 +55,12 @@ function Room({onChat}:{onChat:()=>void}){
       <Worker/>
       <group position={[0,.047,-.066]} rotation-y={Math.PI-.1} scale={[1.98,1.45,2]}><RedScarf yarnColor="#884b51"/></group>
     </group>
+    <group position={[.40,.80,-.32]} rotation-y={-.16}>
+      <mesh><boxGeometry args={[.155,.112,.012]}/><meshStandardMaterial color="#7b6a53"/></mesh>
+      <mesh position-z={.007}><planeGeometry args={[.132,.09]}/><meshStandardMaterial color="#efe7d4"/></mesh>
+      <group position-z={.011}><Label lines={['2016 · 高三(2)班','纸条还留着']} width={.126} height={.084} ink="#3c4a52" paper="#efe7d4"/></group>
+      <mesh position-y={-.072} rotation-x={.55}><boxGeometry args={[.018,.075,.012]}/><meshStandardMaterial color="#6d5c46"/></mesh>
+    </group>
     <group position={[.67,.808,-.28]} rotation-x={-.12}>
       <mesh><boxGeometry args={[.34,.104,.022]}/><meshStandardMaterial color="#8c989e" metalness={.36} roughness={.4}/></mesh>
       <group position-z={.012}><Label lines={['刘 看 山']} width={.325} height={.091} ink="#34474f" paper="#e2e6e5"/></group>

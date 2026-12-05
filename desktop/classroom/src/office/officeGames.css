@@ -28,3 +28,6 @@
 .office-game-veil button{padding:10px 22px;border-radius:10px;border:none;background:#7cc4ff;color:#08202e;font-weight:600;cursor:pointer}
 .office-game-veil button:hover{background:#9ad2ff}
 @media (max-width:900px){.office-tidy{grid-template-columns:1fr}.office-game{inset:3vh 3vw}}
+
+/* 小游戏里刘看山的回忆台词 */
+.office-line {margin:6px 0 2px;padding:8px 12px;border-radius:8px;background:rgba(255,244,214,.14);color:#ffe9b8;font-size:13px;line-height:1.5;text-align:center}
