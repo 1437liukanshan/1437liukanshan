@@ -91,3 +91,11 @@ main:has(.write-note) .activity-buttons {top:148px}
 .chat-suggestions button {padding:5px 9px;border-radius:14px;font-size:13px;text-align:left}
 .chat-panel {max-height:calc(100dvh - 98px);overflow-y:auto}
 @media(max-width:750px){.chat-panel {max-height:calc(100dvh - 24px)}}
+
+/* 扔回去：纸条从桌面飞回刘看山手里 */
+.throw-back {position:absolute;z-index:1;right:clamp(14px,2.5vw,38px);top:152px;background:#f4ebd8;color:#3c392e;border:1px solid #a39880;font-size:12px;padding:6px 12px;cursor:pointer}
+.throw-back:hover {background:#efe3c8}
+main:has(.throw-back) .game-entry {top:196px}
+main:has(.throw-back) .activity-buttons {top:194px}
+.note-back-bubble {position:absolute;z-index:3;right:10%;top:24%;max-width:220px;background:#f7f1e4;color:#33302a;border:1px solid #b8ac93;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.note-back-bubble strong {display:block;font-size:11px;color:#8a7a5f;margin-bottom:2px}

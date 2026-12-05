@@ -77,6 +77,9 @@ export function Classroom({speechLine,playerSign='石头',shaking=false,rps=fals
   const [reply,setReply]=useState('')
   const [writing,setWriting]=useState(false)
   const [takingNote,setTakingNote]=useState(false)
+  const [throwingBack,setThrowingBack]=useState(0)
+  const [backLine,setBackLine]=useState('')
+  const backTimer=useRef<number|undefined>(undefined)
   const [diaryQuad,setDiaryQuad]=useState<number[]|null>(null)
   const diaryOpen=diary!=='closed'
   const drawQuestion=draw?.current ?? null
@@ -88,6 +91,21 @@ export function Classroom({speechLine,playerSign='石头',shaking=false,rps=fals
   function receiveNote(pose:Matrix4){
     setTakingNote(true)
     setReceipt(pose)
+  }
+  function throwNoteBack(){
+    if(!receipt || takingNote)return
+    setReadingNote(false)
+    setThrowingBack(n=>n+1)
+  }
+  function noteThrownBack(){
+    setReceipt(null)
+    setTakingNote(false)
+    setReadingNote(false)
+    setThrowingBack(0)
+    const lines=['接住了！','又扔回来？','你倒是看完再扔啊','哎哟，准头不错']
+    setBackLine(lines[Math.floor(Math.random()*lines.length)])
+    window.clearTimeout(backTimer.current)
+    backTimer.current=window.setTimeout(()=>setBackLine(''),2600)
   }
   const openDraft=!rps && !game && !chatting && !readingNote && !passingNote && !takingNote && !diaryOpen && !drawOpen && view==='seated'?onStartGame:undefined
   const canEnter=view==='doorway' && !entering && !!onEnter
@@ -108,7 +126,8 @@ export function Classroom({speechLine,playerSign='石头',shaking=false,rps=fals
       chatting={chatting} noteDemo={noteDemo} readingNote={readingNote} passingNote={passingNote} noteLanded={!!receipt && !takingNote} onPassChange={setPassingNote}
       onReceiveNote={receipt?undefined:receiveNote} onChatReady={onChatReady} onInviteReady={rps||game||drawOpen||diaryOpen||readingNote||passingNote||takingNote?undefined:onInviteReady}/>
     <StudyDesk onDraft={openDraft} receipt={receipt} takingNote={takingNote} onTakingChange={setTakingNote}
-      seated={view==='seated' && !entering} noteInteractive={!rps && !game && !drawOpen && !chatting && !takingNote} onNoteActive={setReadingNote} reply={reply} onWrite={()=>setWriting(true)} gameActive={!!game||drawOpen||diaryOpen||view==='seated'}/>
+      seated={view==='seated' && !entering} noteInteractive={!rps && !game && !drawOpen && !chatting && !takingNote} onNoteActive={setReadingNote} reply={reply} onWrite={()=>setWriting(true)} gameActive={!!game||drawOpen||diaryOpen||view==='seated'}
+      throwingBack={throwingBack} onThrownBack={noteThrownBack}/>
     <StudyMaterials onDraft={openDraft}/><FrontWallDetails/><ReadingShelf/><LiteratureTeacher/>
     {!rps&&!game&&!drawOpen&&<DiaryBook open={diaryOpen}
       interactive={view==='seated'&&!entering&&!chatting&&!readingNote&&!passingNote&&!takingNote&&!diaryOpen}
@@ -122,6 +141,8 @@ export function Classroom({speechLine,playerSign='石头',shaking=false,rps=fals
     {speechLine&&<SpeechBubble line={speechLine} anchor={bubble}/>}
     {diary==='writing'&&<DiaryOverlay quad={diaryQuad} onExit={()=>onDiaryPhase?.('closing')}/>}
     {!rps && !game && readingNote && view==='seated' && !chatting && <button className="write-note" onClick={()=>setWriting(true)}>{reply?'修改回信':'写回信'}</button>}
+    {!rps && !game && view==='seated' && !!receipt && !takingNote && !chatting && <button className="throw-back" onClick={throwNoteBack}>扔回去</button>}
+    {backLine&&<div className="note-back-bubble" role="status"><strong>刘看山</strong>{backLine}</div>}
     {!rps && !game && writing && readingNote && <NoteReplyEditor initial={reply} onClose={()=>setWriting(false)} onSave={text=>{setReply(text);setWriting(false)}}/>}
   </>
 }

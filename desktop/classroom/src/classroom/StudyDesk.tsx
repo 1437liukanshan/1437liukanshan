@@ -27,16 +27,18 @@ function makeNotebook() {
   const texture=new CanvasTexture(canvas); texture.colorSpace=SRGBColorSpace;texture.anisotropy=4
   return texture
 }
-export function StudyDesk({onDraft,receipt,takingNote,onTakingChange,seated,noteInteractive,onNoteActive,reply,onWrite,gameActive}:{
+export function StudyDesk({onDraft,receipt,takingNote,onTakingChange,seated,noteInteractive,onNoteActive,reply,onWrite,gameActive,throwingBack,onThrownBack}:{
   onDraft?:()=>void,receipt:Matrix4|null,takingNote:boolean,onTakingChange:(active:boolean)=>void,seated:boolean,
-  noteInteractive:boolean,onNoteActive:(active:boolean)=>void, reply:string,onWrite:()=>void, gameActive?:boolean
+  noteInteractive:boolean,onNoteActive:(active:boolean)=>void, reply:string,onWrite:()=>void, gameActive?:boolean,
+  throwingBack?:number,onThrownBack?:()=>void
 }) {
   const texture=useMemo(makeNotebook,[])
   useEffect(()=>()=>texture.dispose(),[texture])
   const {x,z}=seatPosition(seating.user.row,seating.user.column)
   return <group position={[x,seating.deskHeight,z]} name="user-desk-props">
     {receipt&&<ReceivedNote origin={receipt} taking={takingNote} seated={seated} onTakingChange={onTakingChange}
-      interactive={noteInteractive&&seated} onNoteActive={onNoteActive} reply={reply} onWrite={onWrite}/>}
+      interactive={noteInteractive&&seated} onNoteActive={onNoteActive} reply={reply} onWrite={onWrite}
+      throwing={throwingBack??0} onThrown={onThrownBack??(()=>{})}/>}
     {!gameActive && <group onClick={onDraft?e=>{e.stopPropagation();if(e.delta<=4)onDraft()}:undefined} position={[0,0,-0.06]} rotation-y={0.04}>
       <mesh position-y={0.006} castShadow receiveShadow><boxGeometry args={[0.35,0.012,0.22]}/><meshStandardMaterial color="#d8c8aa"/></mesh>
       <mesh position-y={0.0123} rotation-x={-Math.PI/2} receiveShadow><planeGeometry args={[0.35,0.22]}/><meshStandardMaterial map={texture}/></mesh>
