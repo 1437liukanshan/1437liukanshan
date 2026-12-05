@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no,email=no,address=no" />
+    <meta name="theme-color" content="#ebe7dd" />
+    <title>你画我猜 · 题目创作</title>
+    <link rel="stylesheet" href="creator.css" />
+  </head>
+  <body>
+    <main class="creator">
+      <header class="bar top">
+        <p class="meta">
+          <span>第 <b id="page-no">1</b> 页</span>
+          <span>已保存 <b id="saved-count">0</b> 题</span>
+          <span><a class="page-link" href="/join">同学一起出题 →</a></span>
+        </p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </header>
+
+      <section class="paper-wrap">
+        <canvas id="paper" aria-label="绘画画布"></canvas>
+      </section>
+
+      <footer class="bar bottom">
+        <button id="clear" type="button" class="ghost">清空画布</button>
+        <label class="answer">
+          <span>答案</span>
+          <input id="answer" type="text" inputmode="text" autocomplete="off" autocapitalize="off"
+            spellcheck="false" enterkeyhint="done" placeholder="这幅画是什么？（多个可接受答案用 / 分隔）" />
+        </label>
+        <button id="prev" type="button" class="ghost">上一页</button>
+        <button id="save" type="button" class="primary">保存并下一页</button>
+      </footer>
+    </main>
+    <script type="module" src="creator.js"></script>
+  </body>
+</html>

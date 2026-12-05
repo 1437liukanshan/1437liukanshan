@@ -3,3 +3,12 @@
 !.env.example
 .data/
 *.log
+
+# desktop integration (added by dsh)
+node_modules/
+chat.env
+*.env
+dist/
+__pycache__/
+*.log
+*.tsbuildinfo

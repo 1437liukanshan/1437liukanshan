@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" fill="none">
+  <!-- 占位素材：正面。front.png 补齐后 manifest 会自动优先使用真实素材，本文件不再被加载。 -->
+  <defs>
+    <linearGradient id="pl-front-body" x1="160" y1="56" x2="160" y2="252" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.62" stop-color="#f6f8fb"/>
+      <stop offset="1" stop-color="#e4eaf4"/>
+    </linearGradient>
+    <radialGradient id="pl-front-nose" cx="0.34" cy="0.28" r="0.92">
+      <stop offset="0" stop-color="#43464e"/>
+      <stop offset="1" stop-color="#15161a"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 整体下移 13px：让脚底落在 canvas y=312，与 GIF 素材的 anchor 一致 -->
+  <g transform="translate(0,13)">
+
+  <ellipse cx="160" cy="300" rx="64" ry="7" fill="#1a1c22" opacity="0.10"/>
+
+  <!-- 腿 + 脚 -->
+  <rect x="132" y="238" width="17" height="52" rx="8.5" fill="#1f2127"/>
+  <rect x="171" y="238" width="17" height="52" rx="8.5" fill="#1f2127"/>
+  <ellipse cx="140" cy="291" rx="14" ry="8" fill="#141519"/>
+  <ellipse cx="180" cy="291" rx="14" ry="8" fill="#141519"/>
+
+  <!-- 手臂 -->
+  <rect x="70" y="146" width="17" height="66" rx="8.5" fill="#1f2127" transform="rotate(-7 78 179)"/>
+  <rect x="233" y="146" width="17" height="66" rx="8.5" fill="#1f2127" transform="rotate(7 242 179)"/>
+  <circle cx="75" cy="212" r="11" fill="#1f2127"/>
+  <circle cx="245" cy="212" r="11" fill="#1f2127"/>
+
+  <!-- 耳朵 -->
+  <path d="M98 84 C 92 56 100 38 113 38 C 127 38 134 56 137 86 Z" fill="url(#pl-front-body)" stroke="#e0e6f0" stroke-width="2"/>
+  <path d="M222 84 C 228 56 220 38 207 38 C 193 38 186 56 183 86 Z" fill="url(#pl-front-body)" stroke="#e0e6f0" stroke-width="2"/>
+
+  <!-- 头身 -->
+  <path d="M160 54 C 209 54 241 96 241 157 C 241 214 210 252 160 252 C 110 252 79 214 79 157 C 79 96 111 54 160 54 Z"
+        fill="url(#pl-front-body)" stroke="#e0e6f0" stroke-width="2"/>
+
+  <!-- 鼻头 -->
+  <ellipse cx="160" cy="148" rx="28" ry="22" fill="url(#pl-front-nose)"/>
+  <ellipse cx="150" cy="139" rx="9" ry="6" fill="#ffffff" opacity="0.18"/>
+  </g>
+</svg>

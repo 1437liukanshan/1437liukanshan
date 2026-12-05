@@ -1,0 +1,74 @@
+{
+  "name": "liukanshan-pet",
+  "version": "0.3.2",
+  "private": true,
+  "description": "刘看山桌宠预览版：桌面陪伴、教室、办公室和聊天",
+  "main": "main.js",
+  "scripts": {
+    "prestart": "node scripts/build-manifest-data.js",
+    "start": "electron .",
+    "test": "node scripts/smoke-test.js",
+    "build:manifest": "node scripts/build-manifest-data.js",
+    "icon": "node scripts/make-tray-png.js",
+    "build:win": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "26.18.0"
+  },
+  "author": "1437liukanshan team",
+  "build": {
+    "appId": "com.liukanshan.desktop.pet",
+    "productName": "刘看山",
+    "copyright": "Copyright © 2026 1437liukanshan team",
+    "icon": "assets/icon.ico",
+    "asar": true,
+    "directories": {
+      "output": "../../../outputs/desktop-installer"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "*-preload.js",
+      "*.html",
+      "src/**/*",
+      "world/**/*",
+      "assets/**/*",
+      "resources/tray.png",
+      "package.json",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/runtime",
+        "to": "runtime"
+      },
+      {
+        "from": "resources/chat",
+        "to": "chat"
+      },
+      {
+        "from": "classroom/dist",
+        "to": "classroom/dist"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Liukanshan-Setup-${version}-x64.exe",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico",
+      "shortcutName": "刘看山",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

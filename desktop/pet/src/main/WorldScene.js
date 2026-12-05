@@ -1,0 +1,291 @@
+/* 情景模式世界窗
+ *
+ * 宠物进门动画结束后调用 open()：
+ *   黑屏 + 底部加载条 → 本地静态服务把 classroom/dist 交给 iframe → 加载完成淡出黑屏
+ * 托盘「退出情景模式」或窗口里的「回到桌面」调用 close()，之后走原有的门口退场动画。
+ *
+ * 教室构建目录解析顺序：
+ *   1. 环境变量 LKS_CLASSROOM_DIST
+ *   2. <本项目>/classroom/dist（随包拷贝）
+ *   3. <仓库根>/classroom/dist（团队仓库里两个目录并列时）
+ */
+const { BrowserWindow, ipcMain, app } = require('electron');
+const chatRuntime = require('./ChatRuntime');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const WORLD_DIR = path.resolve(__dirname, '../../world');
+const PRELOAD = path.resolve(__dirname, '../../world-preload.js');
+// 世界壳要直接用桌宠自己的资源：GIF 情绪图和绑了骨的 GLB（three.js 也在这里）
+const PROJECT_ROOT = path.resolve(__dirname, '../..');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.ico': 'image/x-icon',
+  '.wasm': 'application/wasm',
+};
+
+let win = null;
+let server = null;
+let port = 0;
+let exitHandler = null;
+let closingByCode = false;
+
+function findRepoRoot(start) {
+  let dir = start;
+  for (let i = 0; i < 8; i += 1) {
+    try {
+      if (fs.existsSync(path.join(dir, '.git'))) return dir;
+    } catch (error) {
+      // 忽略：权限或路径异常时继续往上找
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return null;
+}
+
+function resolveDist() {
+  const repoRoot = findRepoRoot(__dirname);
+  const candidates = [
+    process.env.LKS_CLASSROOM_DIST,
+    app.isPackaged ? path.join(process.resourcesPath,'classroom/dist') : null,
+    path.resolve(__dirname, '../../classroom/dist'),
+    repoRoot ? path.join(repoRoot, 'classroom', 'dist') : null,
+  ].filter(Boolean);
+  for (const dir of candidates) {
+    try {
+      if (fs.statSync(path.join(dir, 'index.html')).isFile()) return dir;
+    } catch (error) {
+      // 继续下一个候选
+    }
+  }
+  return null;
+}
+
+function serveStatic(root, pathname, res) {
+  let file = path.join(root, pathname === '/' ? 'index.html' : pathname);
+  if (!path.resolve(file).startsWith(path.resolve(root) + path.sep)) {
+    res.writeHead(403).end();
+    return;
+  }
+  try {
+    if (!fs.statSync(file).isFile()) throw new Error('not a file');
+  } catch (error) {
+    // SPA 回退
+    file = path.join(root, 'index.html');
+  }
+  res.writeHead(200, {
+    'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
+    'cache-control': 'no-store',
+  });
+  fs.createReadStream(file).pipe(res);
+}
+
+function serveFile(root, req, res) {
+  if (req.headers.host !== '127.0.0.1:'+port) { res.writeHead(403).end(); return; }
+  let pathname;
+  try {
+    pathname = decodeURIComponent((req.url || '/').split('?')[0]);
+  } catch (error) {
+    res.writeHead(400).end();
+    return;
+  }
+  // 世界窗的壳页面和教室同源：/__world/* 走 pet 的 world 目录，其余走 classroom/dist
+  if (pathname === '/__world' || pathname.startsWith('/__world/')) {
+    serveStatic(WORLD_DIR, pathname.replace(/^\/__world/, '') || '/', res);
+  } else if (pathname.startsWith('/__pet/')) {
+    serveStatic(PROJECT_ROOT, pathname.slice('/__pet'.length), res);
+  } else if (pathname === '/api' || pathname.startsWith('/api/')) {
+    // 教室的聊天走 /api/chat：这里同源转发给本地聊天服务（campus/chat-service）
+    proxyChatApi(req, res);
+  } else {
+    serveStatic(root, pathname, res);
+  }
+}
+
+/** 把 /api/** 转发到本地聊天服务；服务没起时返回可读的 JSON 错误 */
+async function proxyChatApi(req, res) {
+  const origin=req.headers.origin;
+  if(origin && origin !== 'http://'+req.headers.host) { res.writeHead(403).end(); return; }
+  let target;
+  try {
+    target=await chatRuntime.start();
+    if(req.method==='POST' && req.url==='/api/sessions') {
+      req.resume();
+      const sessionToken=await chatRuntime.session();
+      res.writeHead(201,{'content-type':'application/json'});
+      res.end(JSON.stringify({sessionToken,retentionHours:24})); return;
+    }
+  } catch { res.writeHead(503,{'content-type':'application/json'});res.end(JSON.stringify({error:{message:'聊天服务启动失败'}}));return; }
+  let upstreamUrl;
+  try {
+    upstreamUrl = new URL(req.url, target);
+  } catch (error) {
+    res.writeHead(400).end();
+    return;
+  }
+  const headers = { host: upstreamUrl.host, accept: 'application/json' };
+  if (req.headers['content-type']) headers['content-type'] = req.headers['content-type'];
+  if (req.headers['x-session-token']) headers['x-session-token'] = req.headers['x-session-token'];
+  const upstream = http.request(
+    {
+      hostname: upstreamUrl.hostname,
+      port: upstreamUrl.port || 80,
+      path: upstreamUrl.pathname + upstreamUrl.search,
+      method: req.method,
+      headers,
+    },
+    (upstreamRes) => {
+      res.writeHead(upstreamRes.statusCode || 502, withCors(upstreamRes.headers, req));
+      upstreamRes.pipe(res);
+    },
+  );
+  upstream.on('error', () => {
+    res.writeHead(502, { 'content-type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: { code: 'CHAT_DOWN', message: '聊天服务暂时不可用' } }));
+  });
+  req.pipe(upstream);
+}
+
+function withCors(headers, req) {
+  const origin = req.headers.origin;
+  if (!origin) return headers;
+  return { ...headers, 'access-control-allow-origin': origin };
+}
+
+function startServer(root) {
+  return new Promise((resolve, reject) => {
+    server = http.createServer((req, res) => serveFile(root, req, res));
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      port = server.address().port;
+      resolve(port);
+    });
+  });
+}
+
+function stopServer() {
+  if (!server) return;
+  try {
+    server.close();
+  } catch (error) {
+    // 关闭失败不影响主流程
+  }
+  server = null;
+  port = 0;
+}
+
+async function open(options) {
+  const opts = options || {};
+  if (win && !win.isDestroyed()) {
+    win.show();
+    win.focus();
+    return true;
+  }
+
+  const dist = resolveDist();
+  let sceneUrl = '';
+  let error = '';
+  if (!dist) {
+    error = '没有找到教室构建：请在 classroom/ 执行 npm run build，或设置 LKS_CLASSROOM_DIST。';
+  } else {
+    try {
+      const p = await startServer(dist);
+      sceneUrl = 'http://127.0.0.1:' + p + '/__world/world.html?scene=%2F';
+      console.log('[world] 教室来自 ' + dist + '（127.0.0.1:' + p + '）');
+    } catch (error_) {
+      error = '教室资源服务启动失败：' + (error_ && error_.message ? error_.message : error_);
+      stopServer();
+    }
+  }
+
+  win = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    show: false,
+    frame: false,
+    backgroundColor: '#000000',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: PRELOAD,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  win.setMenuBarVisibility(false);
+
+  win.on('closed', () => {
+    const byCode = closingByCode;
+    closingByCode = false;
+    win = null;
+    stopServer();
+    // 用户直接关窗（Alt+F4）时也要把宠物接回来，否则它会一直藏门后
+    if (!byCode && exitHandler) exitHandler();
+  });
+
+  if (sceneUrl) {
+    await win.loadURL(sceneUrl);
+  } else {
+    await win.loadFile(path.join(WORLD_DIR, 'world.html'), {
+      query: { scene: '', world: String(opts.worldId || 'classroom'), error },
+    });
+  }
+
+  win.maximize();
+  win.show();
+  win.focus();
+  return true;
+}
+
+function close() {
+  if (win && !win.isDestroyed()) {
+    closingByCode = true;
+    win.close();
+  }
+  win = null;
+  stopServer();
+}
+
+function isOpen() {
+  return Boolean(win && !win.isDestroyed());
+}
+
+function setExitHandler(handler) {
+  exitHandler = typeof handler === 'function' ? handler : null;
+}
+
+ipcMain.on('world:exit', () => {
+  if (exitHandler) exitHandler();
+  else close();
+});
+
+ipcMain.on('world:ready', () => {
+  console.log('[world] 教室场景已加载');
+});
+
+ipcMain.on('world:error', (_event, message) => {
+  console.error('[world] 场景加载出错：', String(message || ''));
+});
+
+module.exports = {
+  open,
+  close,
+  isOpen,
+  setExitHandler,
+  resolveDist,
+};

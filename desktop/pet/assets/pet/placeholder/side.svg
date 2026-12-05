@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" fill="none">
+  <!-- 占位素材：侧面（朝向右侧）。side.png 补齐后自动停用本文件。
+       内部坐标按「下移前」画，外面统一 translate(0,13)，脚底落在 canvas y=312，
+       眼睛层坐标由 manifest 提供（y=118 → 下移后 131）。 -->
+  <defs>
+    <linearGradient id="pl-side-body" x1="150" y1="56" x2="150" y2="254" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.58" stop-color="#f4f7fb"/>
+      <stop offset="1" stop-color="#dfe6f2"/>
+    </linearGradient>
+    <radialGradient id="pl-side-nose" cx="0.34" cy="0.28" r="0.9">
+      <stop offset="0" stop-color="#43464e"/>
+      <stop offset="1" stop-color="#15161a"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 整体下移 13px，与 GIF 素材的 anchor 对齐 -->
+  <g transform="translate(0,13)">
+    <ellipse cx="158" cy="300" rx="58" ry="7" fill="#1a1c22" opacity="0.10"/>
+
+    <!-- 腿（后腿被身体挡住上半截） -->
+    <rect x="130" y="238" width="18" height="50" rx="9" fill="#1f2127"/>
+    <rect x="166" y="238" width="18" height="50" rx="9" fill="#1f2127"/>
+    <ellipse cx="139" cy="291" rx="14" ry="8" fill="#141519"/>
+    <ellipse cx="175" cy="291" rx="14" ry="8" fill="#141519"/>
+
+    <!-- 尾巴（左后方，露出一半） -->
+    <ellipse cx="78" cy="200" rx="23" ry="28" fill="url(#pl-side-body)" stroke="#d3dae6" stroke-width="2"/>
+
+    <!-- 耳朵（头顶偏前） -->
+    <path d="M132 78 C 122 44 132 20 150 20 C 168 20 176 44 176 78 Z"
+          fill="url(#pl-side-body)" stroke="#d3dae6" stroke-width="2"/>
+
+    <!-- 头身侧影，右侧带出吻部 -->
+    <path d="M150 56
+             C 196 56 222 98 222 148
+             C 230 152 244 162 250 174
+             C 255 183 250 191 240 192
+             C 230 193 222 188 217 181
+             C 219 212 208 254 158 254
+             C 110 254 80 216 80 158
+             C 80 98 110 56 150 56 Z"
+          fill="url(#pl-side-body)" stroke="#d3dae6" stroke-width="2"/>
+
+    <!-- 鼻头（凸在吻端） -->
+    <ellipse cx="245" cy="178" rx="16" ry="15" fill="url(#pl-side-nose)"/>
+    <ellipse cx="239" cy="172" rx="5" ry="4" fill="#ffffff" opacity="0.18"/>
+
+    <!-- 侧面看不到手臂（被身体挡住），只保留后腿与尾巴，避免遮挡吻部 -->
+  </g>
+</svg>
