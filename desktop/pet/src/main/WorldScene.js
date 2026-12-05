@@ -86,14 +86,25 @@ function serveStatic(root, pathname, res) {
   try {
     if (!fs.statSync(file).isFile()) throw new Error('not a file');
   } catch (error) {
-    // SPA 回退
+    // SPA 回退；回退目标也不存在时返回 404，不能把异常抛到主进程
     file = path.join(root, 'index.html');
+    try {
+      if (!fs.statSync(file).isFile()) throw new Error('not a file');
+    } catch {
+      res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('not found');
+      return;
+    }
   }
   res.writeHead(200, {
     'content-type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
     'cache-control': 'no-store',
   });
-  fs.createReadStream(file).pipe(res);
+  const stream = fs.createReadStream(file);
+  stream.on('error', () => {
+    if (!res.headersSent) res.writeHead(500);
+    try { res.end(); } catch { /* 已结束 */ }
+  });
+  stream.pipe(res);
 }
 
 function serveFile(root, req, res) {
@@ -206,8 +217,10 @@ async function open(options) {
   } else {
     try {
       const p = await startServer(dist);
-      sceneUrl = 'http://127.0.0.1:' + p + '/__world/world.html?scene=%2F';
-      console.log('[world] 教室来自 ' + dist + '（127.0.0.1:' + p + '）');
+      // 教室和办公室是平行入口：由 worldId 决定直接加载哪个场景
+      const scenePath = opts.worldId === 'office' ? '/?scene=office' : '/';
+      sceneUrl = 'http://127.0.0.1:' + p + '/__world/world.html?scene=' + encodeURIComponent(scenePath);
+      console.log('[world] 场景=' + (opts.worldId || 'classroom') + ' 来自 ' + dist + '（127.0.0.1:' + p + '）');
     } catch (error_) {
       error = '教室资源服务启动失败：' + (error_ && error_.message ? error_.message : error_);
       stopServer();
@@ -239,16 +252,24 @@ async function open(options) {
   });
 
   if (sceneUrl) {
-    await win.loadURL(sceneUrl);
+    try {
+      await win.loadURL(sceneUrl);
+    } catch (error) {
+      // 用户/流程在加载途中关闭场景窗属于正常取消，不当作失败
+      if (!closingByCode) throw error;
+    }
   } else {
     await win.loadFile(path.join(WORLD_DIR, 'world.html'), {
       query: { scene: '', world: String(opts.worldId || 'classroom'), error },
     });
   }
 
-  win.maximize();
-  win.show();
-  win.focus();
+  // 加载途中被关闭时 win 已被置空，不能再操作
+  if (win && !win.isDestroyed()) {
+    win.maximize();
+    win.show();
+    win.focus();
+  }
   return true;
 }
 

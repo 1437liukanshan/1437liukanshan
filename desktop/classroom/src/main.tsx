@@ -117,6 +117,7 @@ function App() {
         <button disabled={entering} onClick={enter}>{view==='seated'?'视角回正':'我的座位'}</button>
         <button aria-pressed={view==='corridor'||view==='hallway'} onClick={()=>inspect(view==='corridor'?'hallway':'corridor')}>{view==='corridor'?'站到走廊':'看走廊侧'}</button>
         <button aria-pressed={view==='studentSide'||view==='studentBack'} onClick={()=>inspect(view==='studentSide'?'studentBack':'studentSide')}>{view==='studentSide'?'看同学背面':'看前排同学'}</button>
+        <button onClick={()=>location.assign('/?scene=office')}>去办公室</button>
       </nav>
     </footer>
     <div className="activity-buttons">

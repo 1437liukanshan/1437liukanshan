@@ -3,8 +3,8 @@
 > 这是本项目**唯一的进度真相来源**。Codex 与 DSH 两边开工前都要先读它，收尾时必须追加一条记录。
 > 详细历史仍在 `outputs/desktop-preview-status.md`；需求基线在 `outputs/product-requirements.md`。
 
-- 最后更新：2026-12-05 17:42（DSH）
-- 当前版本：**0.3.3**（分场景口吻版，已本地验证）
+- 最后更新：2026-12-05 17:55（DSH）
+- 当前版本：**0.3.5**（平行场景入口 + 干净环境点测）
 - 同步状态：**已接入 GitHub**，集成分支 `integrate/0.3.2`（首提交 f0242a4）
 
 ## 当前状态
@@ -30,6 +30,9 @@
 | 2026-12-05 14:38 | **0.3.0 安装包**：首次构建成功。修复：npm 不在 PATH 导致 electron-builder 失败；`resources/tray.png` 未打包 |
 | 2026-12-05 14:53 | **0.3.1**：加刘看山图标、版本元数据、装完自启动；appId 改为 `com.liukanshan.desktop.pet` 规避旧全局安装冲突 |
 | 2026-12-05 16:05 | **0.3.2**：内置 `resources/chat/chat.env`，首次启动复制到 `%APPDATA%\liukanshan-pet\`，接收方无需填密钥；已发微信群 |
+| 2026-12-05 17:34 | **0.3.4**：修复 world 静态服务 404 导致主进程崩溃；修复场景加载途中关闭窗口的空引用。 |
+| 2026-12-05 17:50 | **0.3.5 平行入口**：右键菜单与托盘新增「进入教室 / 进入办公室」，教室新增「去办公室」按钮，办公室保留「回到教室」；worldId 决定直接加载的场景。 |
+| 2026-12-05 17:55 | **干净环境点测**：全新目录 + 全新用户数据跑通启动/入场/点击/穿透/拖拽/动作/教室/办公室/场景切换/回到桌面，10/11 项通过；报告见 `outputs/acceptance-cleanenv-0.3.5.md`（仓库 `docs/acceptance/`）。 |
 | 2026-12-05 17:40 | **GitHub Release v0.3.3 已发布**：https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.3.3 ，资产 `Liukanshan-Setup-0.3.3-x64.exe`（175.2 MB，已上传校验）。采用 electron-builder 技能的发布流程。 |
 | 2026-12-05 17:30 | **0.3.3**：重新打包，内含分场景口吻与去 AI 味规则；win-unpacked 启动、内置密钥聊天验证通过；安装包 175.2 MB，SHA256 `8A7EBD5DC3F2B99D826BAFB4CC6DBD5AA8B4D403B9961BBB8044522AFAE70EAC` |
 | 2026-12-05 17:20 | **分场景口吻重做**：校园=同学、办公室=同组同事（新增工作身份与关注点）、公园=散步朋友、桌面=室友；加入 10 条去 AI 味硬规则（禁分点、禁客服腔、禁复述、限长）。真实模型对比 7 条示例通过，办公室回复如"第几版了。这次改的是能先糊过去的那种吗。" |
@@ -41,7 +44,8 @@
 3. **appId 变更**：0.3.0 = `com.liukanshan.pet`；0.3.1 起 = `com.liukanshan.desktop.pet`（规避机器级旧版冲突）。
 4. **发布方式**：GitHub Release（tag v0.3.x），`appId` 自 0.3.1 起冻结为 com.liukanshan.desktop.pet，不再变更。`GH_TOKEN` 只在本机使用。
 5. **无出图模式**：DSH 里没有生图工具时，讲课课件改走矢量排版（见 skill-teacher 的 `references/vector-fallback.md`），与本项目无关但同属用户环境约定。
-6. **机器级旧安装**：本机 Program Files 下有 0.3.1（/allusers）。安装新包前建议“设置→应用”卸载它，否则会弹 UAC。
+6. **场景平行入口**：教室与办公室都由 `worldId` 直接加载，不强制先教室；菜单/托盘/教室按钮三处入口。打包前必须把新 `classroom/dist` 同步到 `pet/classroom/dist`，否则用的是旧 UI。
+7. **机器级旧安装**：本机 Program Files 下有 0.3.1（/allusers）。安装新包前建议“设置→应用”卸载它，否则会弹 UAC。
 
 ## 待办
 

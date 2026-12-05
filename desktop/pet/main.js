@@ -2301,6 +2301,16 @@ function buildTrayMenu() {
       enabled: worldMode === 'world' && !flowBusy,
       click: () => requestWorldSwitch({ kind: 'exit', source: 'tray', userClick: true }),
     },
+    {
+      label: '进入教室',
+      enabled: worldMode !== 'world' && !flowBusy,
+      click: () => requestWorldSwitch({ kind: 'enter', source: 'tray', userClick: true, worldId: 'classroom' }),
+    },
+    {
+      label: '进入办公室',
+      enabled: worldMode !== 'world' && !flowBusy,
+      click: () => requestWorldSwitch({ kind: 'enter', source: 'tray', userClick: true, worldId: 'office' }),
+    },
     { type: 'separator' },
     {
       label: '安静模式',
@@ -2596,13 +2606,28 @@ function popupContextMenu(browserWindow) {
     {
       label: '进入情景模式',
       enabled: !flowBusy,
-      click: g('进入情景模式', () =>
-        requestWorldSwitch({
-          kind: 'enter',
-          source: 'context-menu',
-          userClick: true,
-          worldId: 'classroom',
-        })),
+      submenu: [
+        {
+          label: '教室',
+          click: g('进入教室', () =>
+            requestWorldSwitch({
+              kind: 'enter',
+              source: 'context-menu',
+              userClick: true,
+              worldId: 'classroom',
+            })),
+        },
+        {
+          label: '办公室',
+          click: g('进入办公室', () =>
+            requestWorldSwitch({
+              kind: 'enter',
+              source: 'context-menu',
+              userClick: true,
+              worldId: 'office',
+            })),
+        },
+      ],
     },
     { type: 'separator' },
     {
@@ -2960,7 +2985,8 @@ function registerIpc() {
         case 'exit':
           // 验收通道模拟「真实用户点右键菜单」：走统一入口，带 userClick 标记
           requestWorldSwitch({
-            kind: 'enter', source: 'e2e-user-sim', userClick: true, worldId: 'classroom',
+            kind: 'enter', source: 'e2e-user-sim', userClick: true,
+            worldId: cmd.worldId === 'office' ? 'office' : 'classroom',
           });
           break;
         case 'arrival':
