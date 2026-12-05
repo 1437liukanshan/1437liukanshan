@@ -39,9 +39,9 @@
 1. **密钥内置**（2026-12-05 用户明确要求）：安装包携带 `chat.env`，装完即聊。代价：拿到包的人都能提取密钥。轮换方式：替换 `work/desktop-build/pet/resources/chat/chat.env` 后重新打包。
 2. **分发用 zip，不直接发 exe**：实测微信接收 175 MB zip 正常，exe 会被拦。
 3. **appId 变更**：0.3.0 = `com.liukanshan.pet`；0.3.1 起 = `com.liukanshan.desktop.pet`（规避机器级旧版冲突）。
-4. **发布方式**：GitHub Release（tag v0.3.x），ppId 自 0.3.1 起冻结为 com.liukanshan.desktop.pet，不再变更。GH_TOKEN 只在本机使用。
+4. **发布方式**：GitHub Release（tag v0.3.x），`appId` 自 0.3.1 起冻结为 com.liukanshan.desktop.pet，不再变更。`GH_TOKEN` 只在本机使用。
 5. **无出图模式**：DSH 里没有生图工具时，讲课课件改走矢量排版（见 skill-teacher 的 `references/vector-fallback.md`），与本项目无关但同属用户环境约定。
-5. **机器级旧安装**：本机 Program Files 下有 0.3.1（/allusers）。安装新包前建议“设置→应用”卸载它，否则会弹 UAC。
+6. **机器级旧安装**：本机 Program Files 下有 0.3.1（/allusers）。安装新包前建议“设置→应用”卸载它，否则会弹 UAC。
 
 ## 待办
 
