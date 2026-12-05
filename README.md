@@ -46,9 +46,24 @@
 
 ## 安装（Windows 10/11 x64）
 
-1. 打开 [Releases](https://github.com/1437liukanshan/1437liukanshan/releases) 下载最新的 `Liukanshan-Setup-*.exe`。
+两种方式任选其一。
+
+### 免安装版（解压即用）
+
+1. 打开 [v0.4.1-final Release](https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.4.1-final)，下载 `刘看山桌宠-final-v0.4.1.zip`（附件实际文件名 `Liukanshan-final-v0.4.1.zip`）。
+2. 解压到任意文件夹。
+3. 双击 `启动看山.bat` 运行。
+
+免安装；不需要 `npm install`，也不需要 `electron .`。首次运行会在解压目录自动创建 `profile`。
+成品包 SHA256：`f16ed1167acb9ebdbf7e4d13f38be586af0a9245a1b2b13fc0c39504a0012d64`。
+
+### 安装版（含最新教室纸条「扔回去」）
+
+1. 打开 [v0.3.12 Release](https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.3.12)，下载 `Liukanshan-Setup-0.3.12-x64.exe`。
 2. 双击安装；出现「Windows 已保护你的电脑」时点「更多信息 → 仍要运行」（未做代码签名）。
 3. 装完自动启动；聊天配置已内置，不需要填密钥。
+
+> 两个包来源同一份代码，免安装版偏向现场演示，安装版包含最新的纸条扔回与进门修复。两个版本后续会合并为一个最终包。
 
 ## 仓库结构
 
