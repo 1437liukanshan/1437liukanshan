@@ -71,6 +71,14 @@ const STEP_INTO_DOOR_PX = 30;
 const STEP_INTO_DOOR_SPEED = 70;
 /** 走进门洞时的透视缩放：门关上之前人已经在门里 */
 const ENTER_DOOR_SCALE = 0.42;
+/**
+ * 门窗口内的「门洞中心」：door 图 420 窗口里，门洞内沿约 x=191、y=262（CSS px）。
+ * 进门终点让角色中心对准这里，关门时人物就在门正中。
+ */
+const DOOR_OPENING_CENTER_X = 191;
+const DOOR_OPENING_CENTER_Y = 262;
+/** 角色在 scale=1 时约 193px 高（含耳朵），用来算缩小后的中心高度 */
+const PET_HEIGHT_AT_SCALE1 = 180;
 
 /** 0..1 平滑过渡（smoothstep），门槛抬升 / 回落曲线用 */
 function smoothstep01(x) {
@@ -398,6 +406,7 @@ class CharacterFlow {
       this.petPlaced = true;
       // 上一次退场若中途失败，画布可能还留着「开门裁切」；出场先清掉
       this.send({ type: 'clip-reset' });
+      this.send({ type: 'scale-pivot', center: false });
       this.send({ type: 'fade', to: 1, ms: 0 });
       this.send({ type: 'shadow', visible: true });
       this.send({ type: 'idle', yaw: -Math.PI / 2, scale: NEAR_DOOR_SCALE });
@@ -527,11 +536,13 @@ class CharacterFlow {
       this.send({ type: 'shadow', visible: false });
       this.log('exit.faceAway', { turnMs: EXIT_TURN_MS });
 
-      // 4) 往门洞里走：一边抬脚跨过门槛，一边缩小（透视上真的往里走），
-      //    否则门关上时人还停在门口，看起来「半截身子在门外」。
+      // 4) 走进门洞，终点落在门洞正中间：横向对准门洞中线，纵向让角色中心对准门洞中心，
+      //    这样门关上时人就在门中间，而不是贴着门槛底部。
+      // 中心锚点：缩小过程中人物中心固定不动，终点让中心正好落在门洞中心
+      this.send({ type: 'scale-pivot', center: true });
       const inside = {
-        x: target.x,
-        y: target.y - STEP_INTO_DOOR_PX,
+        x: target.x + (DOOR_OPENING_CENTER_X - this.size / 2),
+        y: target.y + DOOR_OPENING_CENTER_Y - (this.size - this.footInset) + PET_HEIGHT_AT_SCALE1 / 2,
         width: target.width,
         height: target.height,
       };
@@ -563,6 +574,7 @@ class CharacterFlow {
       // 6) 门关好了才收：先隐藏角色，再由 DoorStack.hideAll() 让 scene + doorFrame
       //    在**同一 tick** 一起隐藏（场景不先走、门不后走）。
       this.petWindow.hide();
+      this.send({ type: 'scale-pivot', center: false });
       this.petPlaced = false;
       this.send({ type: 'clip-reset' });
       this.log('exit.hidden', { at: inside });

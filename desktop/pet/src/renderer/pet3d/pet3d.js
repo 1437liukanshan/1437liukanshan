@@ -182,6 +182,8 @@ function makeBlobTexture() {
  * 两层：深影（浅色壁纸靠它贴地）+ 极淡亮边（深色壁纸靠它托轮廓）。
  */
 const contactShadowMeshes = [];
+let centerPivot = false;
+let modelHeightWorld = 0;
 
 function addContactShadow(parent, worldBox) {
   if (!CONFIG.shadow) return null;
@@ -1085,6 +1087,7 @@ async function start() {
   eachSampleVertex(model, skinned, mixer, frames, (v) => worldBox.expandByPoint(v));
 
   // 贴地阴影：尺寸按角色实际宽度算，贴在脚底后方（不会挡到身体）
+  modelHeightWorld = worldBox.max.y - worldBox.min.y;
   addContactShadow(scaleGroup, worldBox);
 
   const size = CONFIG.size;
@@ -1313,6 +1316,8 @@ async function start() {
   function applyScale(value) {
     scale = value;
     scaleGroup.scale.setScalar(value);
+    // 中心锚点：缩小多少就往上补一半高度，让「人物中心」停在原地（进门用）
+    scaleGroup.position.y = centerPivot && modelHeightWorld ? (modelHeightWorld * (1 - value)) / 2 : 0;
     scaleGroup.updateMatrixWorld(true);
   }
 
@@ -3045,6 +3050,9 @@ async function start() {
         canvas.style.clipPath = 'inset(0 ' + Math.round(w - keep) + 'px 0 0)';
       } else if (payload.type === 'clip-reset') {
         canvas.style.clipPath = '';
+      } else if (payload.type === 'scale-pivot') {
+        centerPivot = payload.center !== false;
+        applyScale(scale);
       } else if (payload.type === 'shadow') {
         // 进/出门时地面接触阴影会露在门下沿外面，按需隐藏/恢复
         const show = payload.visible !== false;
