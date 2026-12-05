@@ -1,3 +1,4 @@
+import { travel } from './SceneTravel'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { localReply, type Message, type ReplyProvider } from './classroomDialogue'
 import { checkChatService, createServiceReply, loadServiceHistory, type ChatScene } from './chatService'
@@ -94,7 +95,7 @@ export function ClassroomChat({onEnd,reply=localReply,opening='嗯？我听着�
     </div>
     {onGame&&<div className="chat-suggestions" aria-label="可以这样问">
       {officeInvite ? <>
-        <button disabled={busy} onClick={()=>location.assign('?scene=office&chat=1')}>想啊，带我去看看。</button>
+        <button disabled={busy} onClick={()=>travel('office',{chat:true})}>想啊，带我去看看。</button>
         <button disabled={busy} onClick={()=>{
           say('等会儿再去。','好啊，我还在这儿呢。')
           setOfficeInvite(false)

@@ -10,6 +10,8 @@ import { loadDrawBank } from './classroom/drawguess/bank'
 import { drawReducer, initialDrawState } from './classroom/drawguess/game'
 import { DrawGuessPanel } from './classroom/drawguess/DrawGuessPanel'
 import {resultLine} from './classroom/RpsSpeech'
+import {SceneTravel,travel} from './classroom/SceneTravel'
+import {remember} from './classroom/memory'
 import './style.css'
 
 import type { HandSign as Hand } from './classroom/PlayerHand'
@@ -37,7 +39,9 @@ function App() {
       return ()=>window.clearTimeout(id)
     }
   },[playingRps,rpsPhase])
+  useEffect(()=>{remember({lastVisit:'classroom'})},[])
   function startRps(){
+    remember({rpsPlays:1})
     inspect('seated');setPlayerSign('石头');setRpsPhase('turning');setPlayingRps(true)
   }
   function chooseHand(player:Hand){
@@ -117,7 +121,7 @@ function App() {
         <button disabled={entering} onClick={enter}>{view==='seated'?'视角回正':'我的座位'}</button>
         <button aria-pressed={view==='corridor'||view==='hallway'} onClick={()=>inspect(view==='corridor'?'hallway':'corridor')}>{view==='corridor'?'站到走廊':'看走廊侧'}</button>
         <button aria-pressed={view==='studentSide'||view==='studentBack'} onClick={()=>inspect(view==='studentSide'?'studentBack':'studentSide')}>{view==='studentSide'?'看同学背面':'看前排同学'}</button>
-        <button onClick={()=>location.assign('/?scene=office')}>去办公室</button>
+        <button onClick={()=>travel('office')}>去办公室</button>
       </nav>
     </footer>
     <div className="activity-buttons">
@@ -156,6 +160,7 @@ function App() {
       onGame={{rps:startRps,gomoku:startGame,draw:startDrawGuess}}
       opening={conversation==='invitedChat'?lessonInvitationOpening:undefined}
       onEnd={()=>setConversation('closed')}/></div>}
+    <SceneTravel/>
   </main>
 }
 const Office=lazy(()=>import('./office/Office'))

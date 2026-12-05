@@ -1,6 +1,6 @@
 {
   "name": "liukanshan-pet",
-  "version": "0.3.12",
+  "version": "0.5.0",
   "private": true,
   "description": "刘看山桌宠预览版：桌面陪伴、教室、办公室和聊天",
   "main": "main.js",

@@ -1,5 +1,7 @@
 import {Suspense,useEffect,useLayoutEffect,useMemo,useState} from 'react'
 import {ClassroomChat} from '../classroom/ClassroomChat'
+import {officeOpening,readMemory,remember} from '../classroom/memory'
+import {SceneTravel,travel} from '../classroom/SceneTravel'
 import type {ReplyProvider} from '../classroom/classroomDialogue'
 import {OfficeWhack,OfficeTidy} from './OfficeGames'
 import './officeGames.css'
@@ -77,6 +79,8 @@ function OfficeCamera(){
 }
 export default function Office(){
   const [chatting,setChatting]=useState(()=>new URLSearchParams(location.search).get('chat')==='1')
+  const [opening]=useState(()=>officeOpening(readMemory()))
+  useEffect(()=>{remember({lastVisit:'office'})},[])
   const [game,setGame]=useState<'none'|'whack'|'tidy'>('none')
   return <main className="office-world"><section className="scene" aria-label="共享办公室">
     <Canvas shadows={{type:VSMShadowMap}} dpr={[1,1.5]} frameloop="demand" camera={{near:.04,far:90}}>
@@ -91,16 +95,19 @@ export default function Office(){
       <button className="office-chat" onClick={()=>setChatting(true)}>和刘看山聊天</button>
       <button className="office-game-entry" onClick={()=>setGame('whack')}>老板来了</button>
       <button className="office-game-entry" onClick={()=>setGame('tidy')}>收拾工位</button>
-      <a className="office-link" href="./">回到教室</a></nav></footer>
+      <button className="office-link" onClick={()=>travel('classroom')}>回到教室</button></nav></footer>
     {game==='whack'&&<OfficeWhack onClose={()=>setGame('none')}/>}
     {game==='tidy'&&<OfficeTidy onClose={()=>setGame('none')}/>}
-    {chatting&&<ClassroomChat apiScene="office" opening="来啦？我把旁边的椅子拉过来了。坐会儿？" reply={officeReply} context="办公室" onEnd={()=>setChatting(false)}/>}
+    {chatting&&<ClassroomChat apiScene="office" opening={opening} reply={officeReply} context="办公室" onEnd={()=>setChatting(false)}/>}
+    <SceneTravel/>
   </main>
 }
 
 const officeReply:ReplyProvider=async history=>{
+  const memory=readMemory()
   const turns=history.filter(m=>m.role==='user')
   const line=turns.at(-1)?.text??''
+  if(/纸条|高中|十年|同桌/.test(line))return memory.noteBacks>0?'那张纸条啊……你扔回来的时候我还愣了一下。现在夹在笔记本最后一页，搬家也没丢。':'那张纸条我还留着呢。要不是它，我大概不会记得高中最后一节是什么课。'
   if(/同事|耳机|帽子/.test(line))return '窗边戴帽子的那位在对排期。戴耳机的那位嘛，我一般挥挥爪，等他看见我。'
   if(/休息|累|咖啡|茶/.test(line))return '刚好，我也想歇五分钟。茶水间还有乌龙，你想来一杯吗？'
   if(/工作|忙|上班|开会/.test(line))return '上午那场会终于开完啦。我在把大家说好的事记下来，免得明天再开一次。'

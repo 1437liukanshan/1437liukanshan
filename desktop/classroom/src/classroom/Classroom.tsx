@@ -17,6 +17,7 @@ import { LiteratureTeacher } from './ClassroomPeople'
 import { EntryCamera } from './EntryCamera'
 import { SeatedCamera } from './SeatedCamera'
 import { seats, seating } from './seating'
+import { readMemory, remember } from './memory'
 import { views, type ViewName } from './layout'
 
 import { GameTable } from './GameTable'
@@ -89,6 +90,7 @@ export function Classroom({speechLine,playerSign='石头',shaking=false,rps=fals
   },[noteDemo])
   useLayoutEffect(()=>{if(!readingNote || chatting || view!=='seated')setWriting(false)},[readingNote,chatting,view])
   function receiveNote(pose:Matrix4){
+    remember({notesReceived:readMemory().notesReceived+1})
     setTakingNote(true)
     setReceipt(pose)
   }
@@ -98,6 +100,7 @@ export function Classroom({speechLine,playerSign='石头',shaking=false,rps=fals
     setThrowingBack(n=>n+1)
   }
   function noteThrownBack(){
+    remember({noteBacks:readMemory().noteBacks+1})
     setReceipt(null)
     setTakingNote(false)
     setReadingNote(false)

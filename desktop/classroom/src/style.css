@@ -99,3 +99,11 @@ main:has(.throw-back) .game-entry {top:196px}
 main:has(.throw-back) .activity-buttons {top:194px}
 .note-back-bubble {position:absolute;z-index:3;right:10%;top:24%;max-width:220px;background:#f7f1e4;color:#33302a;border:1px solid #b8ac93;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .note-back-bubble strong {display:block;font-size:11px;color:#8a7a5f;margin-bottom:2px}
+/* 十年后 / 那年夏天：场景之间的时间转场 */
+.scene-travel {position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:all;
+  background:linear-gradient(165deg,#f6dfb4,#d8dfe0 42%,#93a8b6);animation:travel-veil .55s ease-out both}
+.scene-travel-card {text-align:center;color:#2e3439;animation:travel-card .9s cubic-bezier(.2,.8,.2,1) both}
+.scene-travel-card strong {display:block;font:600 clamp(30px,5vw,58px)/1.2 "Songti SC","STSong",serif;letter-spacing:.32em}
+.scene-travel-card small {display:block;margin-top:14px;font-size:13px;color:#4d575e;letter-spacing:.08em}
+@keyframes travel-veil {from{opacity:0}to{opacity:1}}
+@keyframes travel-card {from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
