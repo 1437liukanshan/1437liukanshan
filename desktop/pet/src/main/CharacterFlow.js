@@ -66,9 +66,11 @@ const EXIT_FACE_AWAY_YAW = Math.PI / 2;
 /** 到门口后原地转身的时长（不平移、不缩放） */
 const EXIT_TURN_MS = 500;
 /** 转身后往门洞里再迈的一小步（屏幕坐标向上 = 往屏幕里），脚底离开门槛 */
-const STEP_INTO_DOOR_PX = 22;
+const STEP_INTO_DOOR_PX = 38;
 /** 这一步走得很慢，才像「走进门洞」而不是被推上去 */
 const STEP_INTO_DOOR_SPEED = 70;
+/** 走进门洞时的透视缩放：门关上之前人已经在门里 */
+const ENTER_DOOR_SCALE = 0.5;
 
 /** 0..1 平滑过渡（smoothstep），门槛抬升 / 回落曲线用 */
 function smoothstep01(x) {
@@ -396,6 +398,7 @@ class CharacterFlow {
       this.petPlaced = true;
       // 上一次退场若中途失败，画布可能还留着「开门裁切」；出场先清掉
       this.send({ type: 'clip-reset' });
+      this.send({ type: 'fade', to: 1, ms: 0 });
       this.send({ type: 'shadow', visible: true });
       this.send({ type: 'idle', yaw: -Math.PI / 2, scale: NEAR_DOOR_SCALE });
       // 角色 showInactive() 会抢层：同步强化一次，把门层压回角色上面
@@ -524,7 +527,8 @@ class CharacterFlow {
       this.send({ type: 'shadow', visible: false });
       this.log('exit.faceAway', { turnMs: EXIT_TURN_MS });
 
-      // 4) 往门洞里再迈一小步，脚底离开门槛、站到门内
+      // 4) 往门洞里走：一边抬脚跨过门槛，一边缩小（透视上真的往里走），
+      //    否则门关上时人还停在门口，看起来「半截身子在门外」。
       const inside = {
         x: target.x,
         y: target.y - STEP_INTO_DOOR_PX,
@@ -533,22 +537,22 @@ class CharacterFlow {
       };
       await this.walkToBounds(inside, {
         scaleFrom: 1,
-        scaleTo: 1,
+        scaleTo: ENTER_DOOR_SCALE,
         keepYaw: true,
         speed: STEP_INTO_DOOR_SPEED,
         // 已经站在门槛顶面上，往门洞里迈这一步继续保持抬升，脚不会掉回门框底面
         liftFrom: THRESHOLD_LIFT_PX,
         liftAt: () => THRESHOLD_LIFT_PX,
       });
-      this.send({ type: 'idle', yaw: EXIT_FACE_AWAY_YAW });
+      this.send({ type: 'idle', yaw: EXIT_FACE_AWAY_YAW, scale: ENTER_DOOR_SCALE });
       await sleep(120);
-      this.log('exit.inside', { bounds: inside });
+      this.log('exit.inside', { bounds: inside, scale: ENTER_DOOR_SCALE });
 
-      // 5) 门板在角色前面关上：doorFrame 已切到 pet 上方，门板实体像素就是遮挡本身，
-      //    不需要逐帧裁角色，也不动层级；门后场景在角色窗口下面，关门全程可见。
+      // 5) 关门的同时把角色淡出：门合拢前人就消失在门洞里，不会出现「门关了人还在门外」。
       if (this.doorWindow && typeof this.doorWindow.setEdgeHandler === 'function') {
         this.doorWindow.setEdgeHandler(null);
       }
+      this.send({ type: 'fade', to: 0, ms: 220 });
       await this.closeDoor(700);
       this.log('exit.doorClosed', { at: inside });
 
