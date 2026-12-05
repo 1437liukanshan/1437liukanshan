@@ -486,11 +486,14 @@ async function start() {
   }
 
   // 门板「自由边」（关门时离铰链最远的那条竖边）在 pivot 局部坐标里的位置。
+  // Capture the aperture while the panel is closed. The hinge will move the panel later.
+  let openingWorld = null;
   let edgeLocal = null;
   if (state.nodes.panel) {
     model.updateMatrixWorld(true);
     const panelBox = new THREE.Box3().setFromObject(state.nodes.panel);
     if (!panelBox.isEmpty()) {
+      openingWorld = panelBox.getCenter(new THREE.Vector3());
       edgeLocal = pivot.worldToLocal(new THREE.Vector3(
         panelBox.min.x,
         (panelBox.min.y + panelBox.max.y) / 2,
@@ -677,6 +680,12 @@ async function start() {
     getAngles: () => ({ closed: closedAngle, open: openAngle, current: pivot.rotation.y }),
     getConfig: () => CONFIG,
     getState: () => state,
+    getOpeningCenter: () => {
+      if (!openingWorld) return null;
+      const p = openingWorld.clone().project(camera);
+      const rect = canvas.getBoundingClientRect();
+      return { x: rect.left + (1 + p.x) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 };
+    },
     getThreshold: measureThreshold,
   };
 }

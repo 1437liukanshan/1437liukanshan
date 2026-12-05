@@ -183,7 +183,7 @@ function makeBlobTexture() {
  */
 const contactShadowMeshes = [];
 let centerPivot = false;
-let modelHeightWorld = 0;
+const doorPivot = new THREE.Vector3();
 
 function addContactShadow(parent, worldBox) {
   if (!CONFIG.shadow) return null;
@@ -1087,7 +1087,6 @@ async function start() {
   eachSampleVertex(model, skinned, mixer, frames, (v) => worldBox.expandByPoint(v));
 
   // 贴地阴影：尺寸按角色实际宽度算，贴在脚底后方（不会挡到身体）
-  modelHeightWorld = worldBox.max.y - worldBox.min.y;
   addContactShadow(scaleGroup, worldBox);
 
   const size = CONFIG.size;
@@ -1316,9 +1315,44 @@ async function start() {
   function applyScale(value) {
     scale = value;
     scaleGroup.scale.setScalar(value);
-    // 中心锚点：缩小多少就往上补一半高度，让「人物中心」停在原地（进门用）
-    scaleGroup.position.y = centerPivot && modelHeightWorld ? (modelHeightWorld * (1 - value)) / 2 : 0;
+    // 绕刚测到的角色中心等比缩放；走路时仍然绕脚底。
+    scaleGroup.position.copy(doorPivot).multiplyScalar(centerPivot ? 1 - value : 0);
     scaleGroup.updateMatrixWorld(true);
+  }
+
+  function prepareDoorEntry() {
+    centerPivot = false;
+    const back = Math.PI / 2;
+    idle(back, 1);
+    setYawRad(back);
+    const body = measureBody();
+    const rect = canvas.getBoundingClientRect();
+    const middle = worldBox.getCenter(new THREE.Vector3()).project(camera);
+    if (body.ok) {
+      middle.x = 2 * (body.centerX - rect.left) / rect.width - 1;
+      middle.y = 1 - 2 * (body.centerY - rect.top) / rect.height;
+    }
+    const x = rect.left + (1 + middle.x) * rect.width / 2;
+    const y = rect.top + (1 - middle.y) * rect.height / 2;
+    doorPivot.copy(middle).unproject(camera);
+    scaleGroup.parent.worldToLocal(doorPivot);
+    centerPivot = true;
+    return { x, y };
+  }
+
+  async function shrinkAtDoor(to, ms) {
+    const start = performance.now();
+    const from = scale;
+    return new Promise(resolve => {
+      function frame(now) {
+        const t = Math.min(1, Math.max(0, (now - start) / ms));
+        applyScale(from + (to - from) * t * t * (3 - 2 * t));
+        draw();
+        if (t === 1) resolve(true);
+        else requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
   }
 
   /** 设一段缩放曲线（durationMs=0 表示立刻到） */
@@ -2627,9 +2661,21 @@ async function start() {
     const dt = Math.min(0.1, (now - lastAt) / 1000);
     lastAt = now;
 
+    if (centerPivot) return; // Hold the measured pose until the door has closed.
     const turning = stepYaw(dt);
     const scaling = stepScale(now);
     const springing = stepDragSpring(now);
+
+    // 兜底：动画被打断后残留的横向缩放会让人物「变胖/变扁」，空闲时强制回正
+    if (!springOn && mode === 'idle') {
+      if (Math.abs(yawGroup.scale.x - 1) > 0.004 || Math.abs(yawGroup.scale.z - 1) > 0.004) {
+        yawGroup.scale.x = 1;
+        yawGroup.scale.z = 1;
+        yawGroup.updateMatrixWorld(true);
+      }
+      // 全局缩放同理：走路/进门动画结束后不该停在非 1 的倍率
+      if (scaleDur === 0 && Math.abs(scale - 1) > 0.01) applyScale(1);
+    }
 
     if (mode === 'walk') {
       mixer.update(dt);
@@ -2818,6 +2864,8 @@ async function start() {
     recoverLanding: (ms) => startLandingRecover(ms),
     resetFromLanding,
     measureBody,
+    prepareDoorEntry,
+    shrinkAtDoor,
     setEyeState,
     setYawRad,
     setYawFromVector,

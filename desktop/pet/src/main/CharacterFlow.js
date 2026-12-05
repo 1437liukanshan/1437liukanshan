@@ -65,20 +65,9 @@ const NEAR_DOOR_SCALE = 0.88;
 const EXIT_FACE_AWAY_YAW = Math.PI / 2;
 /** 到门口后原地转身的时长（不平移、不缩放） */
 const EXIT_TURN_MS = 500;
-/** 转身后往门洞里迈的距离（屏幕坐标向上 = 往屏幕里走），脚底离开门槛 */
-const STEP_INTO_DOOR_PX = 30;
-/** 这一步走得很慢，让「往上走进门洞」的过程看得清 */
-const STEP_INTO_DOOR_SPEED = 70;
-/** 走进门洞时的透视缩放：门关上之前人已经在门里 */
 const ENTER_DOOR_SCALE = 0.42;
-/**
- * 门窗口内的「门洞中心」：door 图 420 窗口里，门洞内沿约 x=191、y=262（CSS px）。
- * 进门终点让角色中心对准这里，关门时人物就在门正中。
- */
-const DOOR_OPENING_CENTER_X = 191;
-const DOOR_OPENING_CENTER_Y = 262;
-/** 角色在 scale=1 时约 193px 高（含耳朵），用来算缩小后的中心高度 */
-const PET_HEIGHT_AT_SCALE1 = 180;
+const DOOR_ALIGN_MS = 360;
+const DOOR_SHRINK_MS = 600;
 
 /** 0..1 平滑过渡（smoothstep），门槛抬升 / 回落曲线用 */
 function smoothstep01(x) {
@@ -309,7 +298,7 @@ class CharacterFlow {
           return;
         }
         try {
-          this.petWindow.setPosition(pos.x, pos.y);
+          this.petWindow.setBounds({ ...pos, width: target.width, height: target.height });
         } catch (error) {
           clearInterval(timer);
           console.error('[flow] setPosition 失败，停止走位：', error);
@@ -330,7 +319,7 @@ class CharacterFlow {
           const endX = Math.round(target.x);
           const endY = Math.round(target.y - liftEnd);
           if (Number.isFinite(endX) && Number.isFinite(endY)) {
-            this.petWindow.setPosition(endX, endY);
+            this.petWindow.setBounds({ x: endX, y: endY, width: target.width, height: target.height });
           }
           this.log('walk.done', { at: target, distance: +distance.toFixed(1), durationMs: Math.round(Date.now() - startedAt) });
           resolve({ distance, durationMs, yawDeg });
@@ -536,27 +525,44 @@ class CharacterFlow {
       this.send({ type: 'shadow', visible: false });
       this.log('exit.faceAway', { turnMs: EXIT_TURN_MS });
 
-      // 4) 走进门洞，终点落在门洞正中间：横向对准门洞中线，纵向让角色中心对准门洞中心，
-      //    这样门关上时人就在门中间，而不是贴着门槛底部。
-      // 中心锚点：缩小过程中人物中心固定不动，终点让中心正好落在门洞中心
-      this.send({ type: 'scale-pivot', center: true });
+      // The window origins are in desktop DIP. Renderer measurements are in CSS pixels.
+      const door = this.doorWindow.win;
+      const [opening, body] = await Promise.all([
+        door.webContents.executeJavaScript(`(async () => {
+          const api = await window.__door3d?.ready;
+          const center = api?.getOpeningCenter?.();
+          if (center) return center;
+          const leaves = document.querySelector('.door-leaves');
+          if (!leaves) throw Error('Door aperture is unavailable');
+          const r = leaves.getBoundingClientRect();
+          return {x:r.left+r.width/2, y:r.top+r.height/2};
+        })()`),
+        this.petWindow.webContents.executeJavaScript('window.__pet3d.ready.then(api => api.prepareDoorEntry())'),
+      ]);
+      const frame = door.getContentBounds();
+      const from = this.petWindow.getBounds();
+      const content = this.petWindow.getContentBounds();
+      const doorZoom = door.webContents.getZoomFactor();
+      const petZoom = this.petWindow.webContents.getZoomFactor();
       const inside = {
-        x: target.x + (DOOR_OPENING_CENTER_X - this.size / 2),
-        y: target.y + DOOR_OPENING_CENTER_Y - (this.size - this.footInset) + PET_HEIGHT_AT_SCALE1 / 2,
-        width: target.width,
-        height: target.height,
+        x: Math.round(from.x + frame.x + opening.x * doorZoom - content.x - body.x * petZoom),
+        y: Math.round(from.y + frame.y + opening.y * doorZoom - content.y - body.y * petZoom),
       };
-      await this.walkToBounds(inside, {
-        scaleFrom: 1,
-        scaleTo: ENTER_DOOR_SCALE,
-        keepYaw: true,
-        speed: STEP_INTO_DOOR_SPEED,
-        // 已经站在门槛顶面上，往门洞里迈这一步继续保持抬升，脚不会掉回门框底面
-        liftFrom: THRESHOLD_LIFT_PX,
-        liftAt: () => THRESHOLD_LIFT_PX,
-      });
-      this.send({ type: 'idle', yaw: EXIT_FACE_AWAY_YAW, scale: ENTER_DOOR_SCALE });
-      await sleep(120);
+      // Move the full-size, still character into the opening before changing scale.
+      const started = Date.now();
+      for (;;) {
+        if (!this.isAlive()) return { ok:false, reason:'window-gone' };
+        const t = Math.min(1, (Date.now() - started) / DOOR_ALIGN_MS);
+        const blend = smoothstep01(t);
+        this.petWindow.setBounds({ x: Math.round(from.x + (inside.x-from.x)*blend),
+          y: Math.round(from.y + (inside.y-from.y)*blend), width: this.size, height: this.size });
+        if (t === 1) break;
+        await sleep(STEP_MS);
+      }
+      this.log('exit.aligned', { inside });
+      await this.petWindow.webContents.executeJavaScript(
+        'window.__pet3d.ready.then(api => api.shrinkAtDoor(' + ENTER_DOOR_SCALE + ',' + DOOR_SHRINK_MS + '))'
+      );
       this.log('exit.inside', { bounds: inside, scale: ENTER_DOOR_SCALE });
 
       // 5) 先关门再淡出：门合拢的过程里人还在门内，关到一半才开始消失，

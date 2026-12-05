@@ -994,9 +994,13 @@ async function exit3D(worldId) {
 
     // 退场可能因为上一次 flow 的 busy 直接返回 {ok:false}；
     // 不能把 busy 当成功，否则角色会永远停在门口原地走。
+    const start = charFlow.petBounds();
+    const doorSpot = charFlow.doorSpotBounds();
+    const walkMs = 1000 * Math.hypot(start.x - doorSpot.x, start.y - doorSpot.y) / charFlow.speed;
+    const exitTimeoutMs = 9000 + Math.ceil(walkMs);
     let result = await Promise.race([
       charFlow.exit(),
-      sleep(9000).then(() => ({ ok: false, reason: 'timeout' })),
+      sleep(exitTimeoutMs).then(() => ({ ok: false, reason: 'timeout' })),
     ]);
     if (!result || !result.ok) {
       console.error('[3d] 退场未完成，执行兜底：', result);
@@ -1005,7 +1009,7 @@ async function exit3D(worldId) {
         await sleep(800);
         result = await Promise.race([
           charFlow.exit(),
-          sleep(9000).then(() => ({ ok: false, reason: 'timeout' })),
+          sleep(exitTimeoutMs).then(() => ({ ok: false, reason: 'timeout' })),
         ]);
       }
       if (!result || !result.ok) {
