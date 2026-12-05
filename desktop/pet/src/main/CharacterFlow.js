@@ -65,12 +65,12 @@ const NEAR_DOOR_SCALE = 0.88;
 const EXIT_FACE_AWAY_YAW = Math.PI / 2;
 /** 到门口后原地转身的时长（不平移、不缩放） */
 const EXIT_TURN_MS = 500;
-/** 转身后往门洞里再迈的一小步（屏幕坐标向上 = 往屏幕里），脚底离开门槛 */
-const STEP_INTO_DOOR_PX = 38;
-/** 这一步走得很慢，才像「走进门洞」而不是被推上去 */
+/** 转身后往门洞里迈的距离（屏幕坐标向上 = 往屏幕里走），脚底离开门槛 */
+const STEP_INTO_DOOR_PX = 30;
+/** 这一步走得很慢，让「往上走进门洞」的过程看得清 */
 const STEP_INTO_DOOR_SPEED = 70;
 /** 走进门洞时的透视缩放：门关上之前人已经在门里 */
-const ENTER_DOOR_SCALE = 0.5;
+const ENTER_DOOR_SCALE = 0.42;
 
 /** 0..1 平滑过渡（smoothstep），门槛抬升 / 回落曲线用 */
 function smoothstep01(x) {
@@ -548,12 +548,16 @@ class CharacterFlow {
       await sleep(120);
       this.log('exit.inside', { bounds: inside, scale: ENTER_DOOR_SCALE });
 
-      // 5) 关门的同时把角色淡出：门合拢前人就消失在门洞里，不会出现「门关了人还在门外」。
+      // 5) 先关门再淡出：门合拢的过程里人还在门内，关到一半才开始消失，
+      //    不会出现「人还站在门外，门已经关了」。
       if (this.doorWindow && typeof this.doorWindow.setEdgeHandler === 'function') {
         this.doorWindow.setEdgeHandler(null);
       }
-      this.send({ type: 'fade', to: 0, ms: 220 });
-      await this.closeDoor(700);
+      if (this.doorWindow && typeof this.doorWindow.raise === 'function') this.doorWindow.raise();
+      const closing = this.closeDoor(700);
+      await sleep(160);
+      this.send({ type: 'fade', to: 0, ms: 420 });
+      await closing;
       this.log('exit.doorClosed', { at: inside });
 
       // 6) 门关好了才收：先隐藏角色，再由 DoorStack.hideAll() 让 scene + doorFrame
