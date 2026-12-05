@@ -3,9 +3,9 @@
 > 这是本项目**唯一的进度真相来源**。Codex 与 DSH 两边开工前都要先读它，收尾时必须追加一条记录。
 > 详细历史仍在 `outputs/desktop-preview-status.md`；需求基线在 `outputs/product-requirements.md`。
 
-- 最后更新：2026-12-05 16:25（DSH）
+- 最后更新：2026-12-05 17:15（DSH）
 - 当前版本：**0.3.2**（安装包已发微信群「刘看山AI陪伴」）
-- 同步状态：GitHub 接入进行中（等待凭据，见“GitHub 同步”）
+- 同步状态：**已接入 GitHub**，集成分支 `integrate/0.3.2`（首提交 f0242a4）
 
 ## 当前状态
 
@@ -44,8 +44,8 @@
 - [ ] 清理本机 `C:\Program Files\liukanshan-pet` 的机器级 0.3.1（需一次 UAC），之后重测 0.3.2 静默安装
 - [ ] 演示前人工点测：进教室、办公室、猜拳/五子棋/你画我猜、待办提醒、番茄钟
 - [ ] 决定是否给 DeepSeek key 设消费上限；外泄时换 key 并重打包
-- [ ] **接入 GitHub（等用户给 PAT 或浏览器授权）**，之后改为每步 `scripts/step-commit.ps1` 推送
-- [ ] 首次 clone 后建立集成分支，把 `work/desktop-build` 整合源码纳入版本管理
+- [x] 接入 GitHub，每步用 `scripts/publish-step.ps1` 提交推送（分支 `integrate/0.3.2`）
+- [x] 建立集成分支并把 `work/desktop-build` 源码纳入版本管理（提交 f0242a4）
 - [ ] 可选：做免安装绿色版（解压即用、无 UAC）用于群发
 
 ## 构建与验证命令
@@ -79,18 +79,18 @@ Set-Location "$root\work\desktop-build\pet"
 | 需求基线 | `outputs/product-requirements.md` |
 | 历史进度 | `outputs/desktop-preview-status.md` |
 
-## GitHub 同步（a 方案，进行中）
+## GitHub 同步（a 方案，已接入）
 
-目标：每一步完成后自动 commit + push，Codex 与 DSH 都能从仓库接着做；比赛提交时直接用仓库地址。
+仓库：https://github.com/1437liukanshan/1437liukanshan （私有）
+集成分支：`integrate/0.3.2`（首提交 `f0242a4`，已推送）
+仓库里新增：`desktop/pet/`（Electron 桌宠源码）、`desktop/classroom/`（教室场景源码）、`docs/`（本文件与需求基线）、`scripts/`。
 
-- 已准备：`.gitignore`（排除依赖/产物/密钥/日志）、`scripts/step-commit.ps1`（自动找内置 git、校验 PROGRESS 是否更新、pull --rebase 后推送）、`outputs/CODEX-PROMPT.md`（给 Codex 的接力提示词）。
-- 当前阻塞：本机 `gh` 未登录，DSH 拿不到仓库凭据，尚未 clone/推送。
-- 接入步骤：
-  1. 用户提供 `repo` 权限的 PAT，或在浏览器完成一次 `gh auth login` 设备授权；
-  2. clone `1437liukanshan/1437liukanshan` 到本目录（或 `git remote add origin`）；
-  3. 建立集成分支（如 `integrate/0.3.x`），把 `work/desktop-build` 的整合源码纳入版本管理；
-  4. 首轮提交后，之后每一步用 `scripts/step-commit.ps1`。
-- 提交信息：`step: <做了什么> [dsh]` 或 `[codex]`，便于区分执行者。
+- 每步发布命令：
+  `powershell -ExecutionPolicy Bypass -File scripts\publish-step.ps1 -Message "step: <做了什么> [dsh]"`
+  它会把 `work/desktop-build` 的源码同步进 `repo/desktop`、更新 `docs/PROGRESS.md`、commit、pull --rebase、push。
+- Codex 侧用同名脚本（`[codex]` 后缀），或在仓库里直接 commit+push。
+- 凭据：token 存在 `work/liukanshan-private/github-token.txt`（已被 .gitignore 排除），remote URL 也带 token，仅本地可见。
+- 提交信息：`step: <做了什么> [dsh]` 或 `[codex]`。
 - 推送失败：`git pull --rebase --autostash` 后重试；禁止 force push。
 
 ## 维护约定
