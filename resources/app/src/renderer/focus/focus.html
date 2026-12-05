@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:;" />
+    <title>陪我专注（番茄钟）</title>
+    <link rel="stylesheet" href="./focus.css" />
+  </head>
+  <body>
+    <main>
+      <h1>陪我专注（番茄钟）</h1>
+      <p class="sub">专注期间刘看山会安静下来，不散步、不主动打扰。</p>
+
+      <div class="presets" id="presets">
+        <button type="button" data-min="15">15</button>
+        <button type="button" data-min="25" class="on">25</button>
+        <button type="button" data-min="45">45</button>
+        <button type="button" data-min="60">60</button>
+      </div>
+
+      <label class="custom">
+        <span>自定义分钟</span>
+        <input id="minutes" type="number" min="1" max="180" step="1" value="25" />
+      </label>
+
+      <div class="actions">
+        <button id="cancel" class="ghost" type="button">取消</button>
+        <button id="start" class="primary" type="button">开始专注</button>
+      </div>
+      <p id="hint" class="hint"></p>
+    </main>
+    <script src="./focus.js"></script>
+  </body>
+</html>

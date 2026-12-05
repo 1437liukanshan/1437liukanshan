@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'" />
+    <title>待办与提醒</title>
+    <link rel="stylesheet" href="./todo.css" />
+  </head>
+  <body>
+    <div class="todo-app">
+      <header class="todo-head">
+        <h1>待办与提醒</h1>
+        <p>桌宠运行时才会提醒；关掉面板不影响提醒。</p>
+      </header>
+
+      <form id="todo-form" class="todo-form" autocomplete="off">
+        <input id="todo-text" class="todo-input" type="text"
+          placeholder="要做什么？例如：交周报" maxlength="80" />
+        <div class="todo-form-row">
+          <input id="todo-due" class="todo-input todo-due" type="datetime-local" />
+          <button id="todo-add" class="todo-btn" type="submit">添加</button>
+        </div>
+        <p class="todo-hint">设定具体时间会在 <b>提前 10 分钟</b> 提醒；也可以在聊天里说「提醒我10分钟后喝水」。</p>
+      </form>
+
+      <div class="todo-list-wrap">
+        <ul id="todo-list" class="todo-list"></ul>
+        <p id="todo-empty" class="todo-empty">还没有待办，先加一条吧。</p>
+      </div>
+
+      <footer class="todo-foot">
+        <span id="todo-count">0 项</span>
+        <span>勾选完成 · 点 × 删除</span>
+      </footer>
+    </div>
+    <script src="./todo.js"></script>
+  </body>
+</html>

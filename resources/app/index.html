@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file: data:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; connect-src 'self' file:; font-src 'self' file: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>刘看山</title>
+    <script src="./ui-scale.js"></script>
+    <link rel="stylesheet" href="./src/renderer/pet.css" />
+  </head>
+  <body>
+    <!-- 舞台、角色、门、气泡全部由 src/renderer/pet 下的模块创建 -->
+    <div id="app"></div>
+
+    <div id="boot-hint" class="boot-hint" hidden></div>
+
+    <!-- 经典脚本 + 命名空间：sandbox 下不依赖 ES Module 加载 -->
+    <!-- manifest.json 的编译产物，prestart 会自动刷新 -->
+    <script src="./assets/pet/manifest.data.js"></script>
+    <script src="./src/renderer/pet/manifest.js"></script>
+    <script src="./src/renderer/pet/PetStage.js"></script>
+    <script src="./src/renderer/pet/EyeOverlay.js"></script>
+    <script src="./src/renderer/pet/Bubble.js"></script>
+    <script src="./src/renderer/pet/PetStateMachine.js"></script>
+    <script src="./src/renderer/pet/IdleDirector.js"></script>
+    <script src="./src/renderer/pet/IdleTurn.js"></script>
+    <script src="./src/renderer/pet/PokeController.js"></script>
+    <script src="./src/renderer/pet/MoodController.js"></script>
+    <script src="./src/renderer/pet/PointerController.js"></script>
+    <script src="./src/renderer/pet/app.js"></script>
+  </body>
+</html>

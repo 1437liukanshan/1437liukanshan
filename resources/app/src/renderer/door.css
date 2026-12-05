@@ -1,0 +1,433 @@
+/* door.css —— 独立的门窗口样式（420×420）
+ * 单开「奶油门」：象牙色厚拱框 + 一整扇焦糖色门板 + 左侧深色圆球把手，
+ * 右侧两颗铰链，用 CSS 3D（perspective + rotateY）向外旋开，不是滑门。
+ *
+ * 几何（主进程按 --door-bottom 对齐角色脚底）：
+ *   外框 --door-w × --door-h，框厚 --frame；
+ *   门洞 = 外框内缩一圈，门板整块盖住门洞，绕右边旋转。
+ *
+ * 层次（从下到上）：
+ *   .door-frame  → 门框
+ *   .door-glow   → 门洞暖光
+ *   .door-leaves → 门洞舞台；::after 是右侧铰链，z-index 低于门板，
+ *                  关门时被门板完全盖住，不会在门板正面露出来
+ *   .door-panel  → 门板本体，::after 是「与门板垂直的侧面」，关门时与视线平行（不可见）
+ *
+ * 开门时序（与 DoorController 的 duration 绑定）：
+ *   duration 1200ms → DoorController 在 180ms（15%）时加 is-opening，
+ *   门板再延迟 120ms 起转，即「先关着 300ms」，转 900ms，正好 1200ms 开完。
+ *   关门：门板 700ms 转回，主进程 700ms 后隐藏窗口。
+ */
+
+:root {
+  --door-w: 274px;
+  --door-h: 292px;
+  --door-r: 137px;
+  --door-bottom: 30px; /* 必须与 DoorWindow.BOTTOM_GAP 一致 */
+  --frame: 24px;
+
+  --open-w: calc(var(--door-w) - var(--frame) * 2);
+  --open-h: calc(var(--door-h) - var(--frame));
+  --open-r: calc(var(--door-r) - var(--frame));
+
+  /* 门板厚度（px），侧面块用 */
+  --leaf-depth: 10px;
+
+  --cream-hi: #fdf9ef;
+  --cream: #f3ebdb;
+  --cream-lo: #ddcfb6;
+  --caramel-hi: #d99f6c;
+  --caramel: #c68a5c;
+  --caramel-lo: #ab7048;
+  --handle: #4a3227;
+
+  --hinge: #6d4f36;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  /* 窗口本身已经 setIgnoreMouseEvents(true)，这里再兜一层 */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#door-root {
+  position: fixed;
+  inset: 0;
+}
+
+/* ---------- 3D 门（WebGL canvas） ----------
+ * 透明清屏，直接叠在桌面上；WebGL / GLB 出问题时 canvas 保持 is-off，
+ * 下面的旧 CSS 门照原样顶上。 */
+.door-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: transparent;
+  pointer-events: none;
+}
+
+.door-canvas.is-off {
+  display: none;
+}
+
+/* ---------- 门口地面光斑（3D 门专用，独立于 .door） ----------
+ * 椭圆径向渐变、亮暖色、低透明度，只在门槛下方一小块，不铺满桌面、不采样壁纸。
+ * 用 DOM 层：透明窗口的半透明像素由浏览器统一合成，浅色/深色壁纸下
+ * 都能得到一致、可控的一小片暖光；门洞内的柔光片仍用 WebGL AdditiveBlending。
+ * opacity 由 door3d.js 按门板角度逐帧设置（开门渐亮、关门归零）。 */
+#door-spot {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 300px;
+  height: 64px;
+  margin-left: -150px;
+  border-radius: 50%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(255, 216, 160, 0.5) 0%,
+    rgba(255, 196, 130, 0.24) 45%,
+    rgba(255, 180, 112, 0) 76%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 3D 门接管后，旧 CSS 门整体让位（不是淡出，避免两层门同时可见） */
+.door.is-3d {
+  display: none;
+}
+
+/* ---------- 门整体 ---------- */
+
+.door {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transition: opacity 380ms ease;
+}
+
+.door.is-gone {
+  opacity: 0;
+}
+
+/* 地面柔和阴影：一直存在，让门「站」在桌面上而不是浮着 */
+.door::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--door-bottom) - 24px);
+  width: 348px;
+  height: 66px;
+  margin-left: -174px;
+  border-radius: 50%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(56, 38, 20, 0.46) 0%,
+    rgba(56, 38, 20, 0.24) 44%,
+    rgba(56, 38, 20, 0) 74%
+  );
+  filter: blur(7px);
+}
+
+/* 门口的光斑：开门时才亮起来（琥珀色，别打白） */
+.door::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--door-bottom) - 26px);
+  width: 372px;
+  height: 54px;
+  margin-left: -186px;
+  border-radius: 50%;
+  background: radial-gradient(
+    50% 50% at 50% 50%,
+    rgba(255, 198, 126, 0.62) 0%,
+    rgba(248, 170, 92, 0.3) 46%,
+    rgba(240, 155, 78, 0) 76%
+  );
+  filter: blur(5px);
+  opacity: 0;
+  transition: opacity 520ms ease 140ms;
+}
+
+.door.is-opening::after {
+  opacity: 1;
+}
+
+/* ---------- 奶油色外框 ---------- */
+
+.door-frame {
+  position: absolute;
+  left: 50%;
+  bottom: var(--door-bottom);
+  width: var(--door-w);
+  height: var(--door-h);
+  margin-left: calc(var(--door-w) / -2);
+  border-radius: var(--door-r) var(--door-r) 14px 14px;
+  background: linear-gradient(165deg, var(--cream-hi) 0%, var(--cream) 46%, var(--cream-lo) 100%);
+  box-shadow:
+    /* 贴地投影：比之前更实一点，门才有分量 */
+    0 20px 40px rgba(60, 40, 20, 0.3),
+    0 8px 16px rgba(60, 40, 20, 0.2),
+    0 2px 4px rgba(60, 40, 20, 0.16),
+    /* 上沿一道亮边，下沿压暗，做出厚度 */
+    inset 0 3px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -12px 20px rgba(140, 112, 76, 0.22),
+    inset 12px 0 18px rgba(255, 255, 255, 0.35),
+    inset -12px 0 18px rgba(140, 112, 76, 0.14);
+}
+
+/* 门洞内侧：一圈内阴影，让门框看起来是「框」而不是一块板 */
+.door-frame::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--frame) - 9px);
+  border-radius: calc(var(--open-r) + 9px) calc(var(--open-r) + 9px) 8px 8px;
+  box-shadow:
+    inset 0 0 0 2px rgba(150, 118, 78, 0.22),
+    inset 0 10px 18px rgba(126, 96, 60, 0.26),
+    inset 0 -6px 12px rgba(126, 96, 60, 0.16);
+}
+
+/* 拱顶受光 */
+.door-frame::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 0;
+  height: 46%;
+  border-radius: var(--door-r) var(--door-r) 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 76%);
+  pointer-events: none;
+}
+
+/* ---------- 门洞里的暖光（琥珀，不过曝） ---------- */
+
+.door-glow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--door-bottom) + 3px);
+  width: calc(var(--open-w) - 4px);
+  height: calc(var(--open-h) - 6px);
+  margin-left: calc(var(--open-w) / -2 + 2px);
+  border-radius: calc(var(--open-r) - 2px) calc(var(--open-r) - 2px) 5px 5px;
+  background: radial-gradient(
+    76% 64% at 50% 72%,
+    #ffe7bb 0%,
+    #ffd69c 32%,
+    #f8c184 66%,
+    #e6a365 100%
+  );
+  box-shadow:
+    0 0 24px rgba(255, 180, 100, 0.4),
+    0 0 58px rgba(232, 148, 66, 0.2);
+  opacity: 0;
+  transition: opacity 340ms ease;
+}
+
+.door.is-opening .door-glow {
+  opacity: 1;
+}
+
+/* ---------- 门洞（3D 舞台） ---------- */
+
+.door-leaves {
+  position: absolute;
+  left: 50%;
+  bottom: var(--door-bottom);
+  width: var(--open-w);
+  height: var(--open-h);
+  margin-left: calc(var(--open-w) / -2);
+  border-radius: var(--open-r) var(--open-r) 5px 5px;
+  /* 门要能转出门洞，所以不能裁切 */
+  overflow: visible;
+  /* 透视拉远：门板转开时近端放大得更少，顶边不会顶到奶油门框上沿 */
+  perspective: 4200px;
+  /* 透视原点放在「右下角」＝铰链那一侧的门底：近端放大只会往上长，
+   * 门板底边不会越过门底线陷进地板（那里正好是角色脚底） */
+  perspective-origin: 100% 100%;
+  /* 关着时门洞边缘的一圈暗缝 */
+  box-shadow: inset 0 0 0 1px rgba(120, 88, 56, 0.35);
+}
+
+/* 右侧两颗铰链：只在开门时淡入，且在门板下层。
+ * 关门时门板整块盖住门洞，所以铰链不会出现在门板正面。 */
+.door-leaves::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0; /* 低于 .door-panel--left */
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 42%),
+    linear-gradient(var(--hinge), var(--hinge)) 100% 56% / 6px 22px no-repeat,
+    linear-gradient(var(--hinge), var(--hinge)) 100% 79% / 6px 22px no-repeat;
+  opacity: 0;
+  transition: opacity 200ms ease 180ms;
+}
+
+.door.is-opening .door-leaves::after {
+  opacity: 0.62;
+}
+
+/* ---------- 单扇门板 ---------- */
+
+.door-panel {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+}
+
+/* 只留左边这一块当整扇门，右边那块隐藏（不再是双开门） */
+.door-panel--right {
+  display: none;
+}
+
+.door-panel--left {
+  left: 0;
+  width: 100%;
+  z-index: 1; /* 盖住 .door-leaves::after 的铰链 */
+  border-radius: var(--open-r) var(--open-r) 5px 5px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 30%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 9px),
+    linear-gradient(168deg, var(--caramel-hi) 0%, var(--caramel) 52%, var(--caramel-lo) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 80, 48, 0.28),
+    inset 0 -14px 22px rgba(120, 70, 40, 0.16),
+    inset 0 2px 0 rgba(255, 255, 255, 0.28);
+  /* 右侧铰链：绕右边旋转 */
+  transform-origin: 100% 50%;
+  transform: rotateY(0deg);
+  transition: transform 700ms cubic-bezier(0.4, 0, 0.2, 1); /* 关门用时 */
+  will-change: transform;
+  backface-visibility: visible;
+  /* 让 ::after 的侧面能真正站在 3D 空间里，而不是被压平 */
+  transform-style: preserve-3d;
+}
+
+/* 门板厚度：一块与门板垂直的侧面，贴在门板左缘。
+ * 关门（rotateY 0）时它和视线平行，投影宽度为 0 —— 门板正面是干净的一整块；
+ * 开门转到 63° 时它才转出来，露出焦糖色的厚度。 */
+.door-panel--left::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--leaf-depth);
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
+  border-radius: 3px 0 0 2px;
+  background:
+    /* 门洞的光从左边打过来：外沿（视觉最左）稍微提亮，往门板方向压暗，
+     * 门板正面再亮回来，两者交界就是「转角」的折线。
+     * 亮边用一段渐变而不是 1px 硬线，避免看着像贴了一条深色边。 */
+    linear-gradient(90deg, rgba(255, 230, 188, 0) 0 56%, rgba(255, 230, 188, 0.3) 100%),
+    linear-gradient(90deg, #402616 0%, #50301c 42%, #653d23 78%, #784a2b 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 214, 168, 0.16), inset 0 0 0 1px rgba(74, 44, 24, 0.42);
+  pointer-events: none;
+  /* 上端是拱形转角，直线块没法跟着弯：往上淡出，避免出现硬断口或横切拱顶 */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 12%, #000 26%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 12%, #000 26%);
+  /* 侧面在「垂直门板」时投影仍有 1~2px 宽，关门会被看成门板左侧的一条深色竖线。
+   * 所以只在开门时淡入；关门指令一到 is-opening 被移除，它跟着门板一起淡回去。 */
+  opacity: 0;
+  transition: opacity 460ms ease;
+}
+
+.door.is-opening .door-panel--left::after {
+  opacity: 1;
+  transition: opacity 380ms ease 140ms;
+}
+
+/* 深色圆球把手：装在门板左侧 */
+.door-panel--left::before {
+  content: "";
+  position: absolute;
+  left: 26%;
+  top: 46%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(
+    58% 58% at 34% 30%,
+    #7b5540 0%,
+    var(--handle) 55%,
+    #241610 100%
+  );
+  box-shadow:
+    -3px 4px 6px rgba(74, 50, 40, 0.45),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.55),
+    inset 0 1px 2px rgba(255, 255, 255, 0.22);
+}
+
+/* 开门：180ms（DoorController 的 15%）+ 120ms 延迟 = 先关着 300ms，再转 900ms */
+/* is-closed 必须写在 is-opening 前面：两者权重相同，后者才是开门态 */
+.door.is-closed .door-panel--left {
+  transform: rotateY(0deg);
+}
+
+.door.is-opening .door-panel--left {
+  transform: rotateY(63deg);
+  transition: transform 900ms cubic-bezier(0.25, 0.8, 0.3, 1) 120ms;
+}
+
+/* 单开门没有中间门缝 */
+.door-seam {
+  display: none;
+}
+
+/* 跳过提示：door 窗口是纯视觉层（点击穿透），所以不放任何可交互文案 */
+.door-skip {
+  display: none;
+}
+
+/* ===== ui-scale：门 fallback 几何 / 光斑 / 把手统一缩放（3D 门由 door3d.js 按 query 缩放） ===== */
+:root {
+  --door-w: calc(274px * var(--ui-scale, 1));
+  --door-h: calc(292px * var(--ui-scale, 1));
+  --door-r: calc(137px * var(--ui-scale, 1));
+  --door-bottom: calc(30px * var(--ui-scale, 1));
+  --frame: calc(24px * var(--ui-scale, 1));
+  --leaf-depth: calc(10px * var(--ui-scale, 1));
+}
+#door-spot {
+  width: calc(300px * var(--ui-scale, 1));
+  height: calc(64px * var(--ui-scale, 1));
+  margin-left: calc(-150px * var(--ui-scale, 1));
+  bottom: calc(-8px * var(--ui-scale, 1));
+}
+.door::before {
+  width: calc(348px * var(--ui-scale, 1));
+  height: calc(66px * var(--ui-scale, 1));
+  margin-left: calc(-174px * var(--ui-scale, 1));
+  bottom: calc(var(--door-bottom) - 24px * var(--ui-scale, 1));
+}
+.door::after {
+  width: calc(372px * var(--ui-scale, 1));
+  height: calc(54px * var(--ui-scale, 1));
+  margin-left: calc(-186px * var(--ui-scale, 1));
+  bottom: calc(var(--door-bottom) - 26px * var(--ui-scale, 1));
+}
+.door-panel--left::before {
+  width: calc(26px * var(--ui-scale, 1));
+  height: calc(26px * var(--ui-scale, 1));
+}

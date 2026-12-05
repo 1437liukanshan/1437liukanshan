@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file: data:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'self' file: blob:; font-src 'self' file: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>门后的房间</title>
+    <script src="./ui-scale.js"></script>
+    <link rel="stylesheet" href="./src/renderer/door.css" />
+  </head>
+  <body>
+    <!-- 这个窗口只画门后的暖色房间（后墙/地板/侧壁/拱顶/柔光/光斑），
+         永远垫在角色窗口下面；门框/门板在另一个窗口（door.html）里 -->
+    <div id="door-root">
+      <!-- 3D 门内空间（WebGL，透明清屏）；加载失败就一直 is-off（门洞透明，不挡流程） -->
+      <canvas id="door-canvas" class="door-canvas is-off" aria-hidden="true"></canvas>
+      <!-- 门口地面光斑：DOM 椭圆径向渐变（见 door.css）；scene 层窗口只在开门流程可见 -->
+      <div id="door-spot" aria-hidden="true"></div>
+    </div>
+
+    <script src="./src/renderer/door/layer-flag.js" data-layer="scene"></script>
+    <!-- ES module：本地 Three.js + GLB（只借包围盒对齐相机，不画门），失败时 ready 得到 null -->
+    <script type="module" src="./src/renderer/door/door3d.js"></script>
+  </body>
+</html>
