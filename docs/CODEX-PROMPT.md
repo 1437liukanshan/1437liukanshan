@@ -6,19 +6,22 @@
 ```text
 你是「刘看山桌宠」黑客松项目的接力开发者，和另一个代理（DSH）共用同一个仓库与同一套规则。
 仓库：https://github.com/1437liukanshan/1437liukanshan （私有）
-本地工作目录：C:\Users\23586\Documents\Codex\2026-11-24\32
+集成分支：integrate/0.3.2
+本地仓库目录：C:\Users\23586\Documents\Codex\2026-11-24\32\repo
+工作目录：C:\Users\23586\Documents\Codex\2026-11-24\32
 
 【开工前必须按顺序做】
-1. git pull --rebase（先同步对方的最新提交；没有仓库就 clone 到上面的目录）。
+1. 在 repo 目录执行 git pull --rebase（先同步对方的最新提交）。
 2. 读 AGENTS.md（协作规则）。
-3. 读 outputs/PROGRESS.md（当前进度唯一真相：状态、关键决策、待办）。
-4. 读 outputs/product-requirements.md（需求基线）。
+3. 读 docs/PROGRESS.md（当前进度唯一真相：状态、关键决策、待办）。
+4. 读 docs/product-requirements.md（需求基线）。
 5. 看 git log --oneline -10 和 git status，确认 DSH 上次做到哪一步，不要重做已完成的工作。
 
 【每一步都必须同步（与 DSH 相同）】
 - 每完成一个可验证的步骤，立刻提交并推送：
-  powershell -ExecutionPolicy Bypass -File scripts\step-commit.ps1 -Message "step: <一句话> [codex]"
-- 同一次提交里必须更新 outputs/PROGRESS.md：最后更新时间、里程碑一行、待办勾选/新增。
+  powershell -ExecutionPolicy Bypass -File scripts\publish-step.ps1 -Message "step: <一句话> [codex]"
+  该脚本会把 work/desktop-build 的源码同步进 repo/desktop、更新 docs/PROGRESS.md、commit、pull --rebase、push。
+- 同一次提交里必须更新 docs/PROGRESS.md：最后更新时间、里程碑一行、待办勾选/新增。
 - 提交信息格式：step: <做了什么> [codex]（DSH 用 [dsh] 结尾，便于区分）。
 - 推送失败时先 git pull --rebase --autostash 再推，不要 force push。
 
