@@ -32,6 +32,7 @@
 | 2026-12-05 16:05 | **0.3.2**：内置 `resources/chat/chat.env`，首次启动复制到 `%APPDATA%\liukanshan-pet\`，接收方无需填密钥；已发微信群 |
 | 2026-12-05 17:34 | **0.3.4**：修复 world 静态服务 404 导致主进程崩溃；修复场景加载途中关闭窗口的空引用。 |
 | 2026-12-05 17:50 | **0.3.5 平行入口**：右键菜单与托盘新增「进入教室 / 进入办公室」，教室新增「去办公室」按钮，办公室保留「回到教室」；worldId 决定直接加载的场景。 |
+| 2026-12-05 18:05 | **GitHub Release v0.3.5 已发布**：https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.3.5 ，资产 `Liukanshan-Setup-0.3.5-x64.exe`（175.2 MB），SHA256 `CB4A8936B909E288FF2894BF2329DFDCC334CD251E1CDD5A191461F4707B1103`。 |
 | 2026-12-05 17:55 | **干净环境点测**：全新目录 + 全新用户数据跑通启动/入场/点击/穿透/拖拽/动作/教室/办公室/场景切换/回到桌面，10/11 项通过；报告见 `outputs/acceptance-cleanenv-0.3.5.md`（仓库 `docs/acceptance/`）。 |
 | 2026-12-05 17:40 | **GitHub Release v0.3.3 已发布**：https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.3.3 ，资产 `Liukanshan-Setup-0.3.3-x64.exe`（175.2 MB，已上传校验）。采用 electron-builder 技能的发布流程。 |
 | 2026-12-05 17:30 | **0.3.3**：重新打包，内含分场景口吻与去 AI 味规则；win-unpacked 启动、内置密钥聊天验证通过；安装包 175.2 MB，SHA256 `8A7EBD5DC3F2B99D826BAFB4CC6DBD5AA8B4D403B9961BBB8044522AFAE70EAC` |
