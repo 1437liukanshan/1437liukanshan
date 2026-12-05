@@ -181,9 +181,10 @@ function makeBlobTexture() {
  * 所以用「正对相机的椭圆」贴在脚底后方，看起来就是一坨落在桌面上的软影。
  * 两层：深影（浅色壁纸靠它贴地）+ 极淡亮边（深色壁纸靠它托轮廓）。
  */
+const contactShadowMeshes = [];
+
 function addContactShadow(parent, worldBox) {
   if (!CONFIG.shadow) return null;
-
   const texture = makeBlobTexture();
   const width = (worldBox.max.x - worldBox.min.x) * 0.86;
   const height = width * 0.26;
@@ -208,8 +209,8 @@ function addContactShadow(parent, worldBox) {
     return mesh;
   };
 
-  make(0x000000, CONFIG.shadowDark, 1, -2);
-  make(0xffffff, CONFIG.shadowLight, 1.35, -3);
+  contactShadowMeshes.push(make(0x000000, CONFIG.shadowDark, 1, -2));
+  contactShadowMeshes.push(make(0xffffff, CONFIG.shadowLight, 1.35, -3));
   return texture;
 }
 
@@ -3044,6 +3045,10 @@ async function start() {
         canvas.style.clipPath = 'inset(0 ' + Math.round(w - keep) + 'px 0 0)';
       } else if (payload.type === 'clip-reset') {
         canvas.style.clipPath = '';
+      } else if (payload.type === 'shadow') {
+        // 进/出门时地面接触阴影会露在门下沿外面，按需隐藏/恢复
+        const show = payload.visible !== false;
+        for (const mesh of contactShadowMeshes) mesh.visible = show;
       } else if (payload.type === 'action') {
         // 右键点播的 3D 动作：不切 2D、不动窗口、不改 yaw
         const started = playAction(String(payload.name || ''));

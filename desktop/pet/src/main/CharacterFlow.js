@@ -396,6 +396,7 @@ class CharacterFlow {
       this.petPlaced = true;
       // 上一次退场若中途失败，画布可能还留着「开门裁切」；出场先清掉
       this.send({ type: 'clip-reset' });
+      this.send({ type: 'shadow', visible: true });
       this.send({ type: 'idle', yaw: -Math.PI / 2, scale: NEAR_DOOR_SCALE });
       // 角色 showInactive() 会抢层：同步强化一次，把门层压回角色上面
       // （不用 setTimeout；此刻门窗口已显示并映射很久，raise 立即生效）
@@ -519,6 +520,8 @@ class CharacterFlow {
       // 3) 到门口停 Walk → 原地转成「背对镜头」（不平移、不缩放、不淡出）
       this.send({ type: 'idle', yaw: EXIT_FACE_AWAY_YAW, turnMs: EXIT_TURN_MS });
       await sleep(EXIT_TURN_MS + 60);
+      // 转身后脚边接触阴影会落在门下沿外面，进门这段先收起
+      this.send({ type: 'shadow', visible: false });
       this.log('exit.faceAway', { turnMs: EXIT_TURN_MS });
 
       // 4) 往门洞里再迈一小步，脚底离开门槛、站到门内

@@ -5,6 +5,9 @@ import { GLTFLoader } from '/__pet/src/renderer/door/vendor/GLTFLoader.js';
 const params = new URLSearchParams(location.search);
 const sceneUrl = params.get('scene') || '';
 const error = params.get('error') || '';
+// 教室和办公室共用这个加载壳：按场景参数显示对应文案
+const sceneLabel = /scene=office/.test(sceneUrl) ? '办公室' : '教室';
+document.title = `情景模式 · ${sceneLabel}`;
 
 // 中央动图：每次加载随机挑一张（待机 / 打招呼 / 开心 / 犯困 / 思考 / 闲逛）
 const MOOD_GIFS = [
@@ -17,6 +20,7 @@ const MOOD_GIFS = [
 ];
 
 const iframe = document.getElementById('scene');
+if (iframe) iframe.title = sceneLabel + '场景';
 const overlay = document.getElementById('overlay');
 const mood = document.getElementById('mood');
 const tip = document.getElementById('tip');
@@ -192,10 +196,11 @@ function exitWorld() {
 /* ---------------- 启动 ---------------- */
 
 if (error || !sceneUrl) {
-  showError(error || '没有找到教室构建：请在 classroom/ 执行 npm run build，或设置 LKS_CLASSROOM_DIST。');
+  showError(error || `没有找到${sceneLabel}构建：请在 classroom/ 执行 npm run build，或设置 LKS_CLASSROOM_DIST。`);
 } else {
   pickMood();
-  setProgress(2, '正在进入教室…');
+  if (tip) tip.textContent = `正在进入${sceneLabel}…`;
+  setProgress(2, `正在进入${sceneLabel}…`);
 
   startWalker3D()
     .then((api) => {
@@ -235,13 +240,13 @@ if (error || !sceneUrl) {
     }, 120);
   });
   iframe.addEventListener('error', () => {
-    showError('教室页面加载失败，请检查 classroom/dist。');
+    showError(`${sceneLabel}页面加载失败，请检查 classroom/dist。`);
   });
 
   iframe.src = sceneUrl;
 
   watchdog = setTimeout(() => {
-    if (!loaded) showError('教室加载超时（30 秒）。确认 classroom/dist 已构建，或按 Esc 回到桌面。');
+    if (!loaded) showError(`${sceneLabel}加载超时（30 秒）。确认 classroom/dist 已构建，或按 Esc 回到桌面。`);
   }, 30000);
 }
 
