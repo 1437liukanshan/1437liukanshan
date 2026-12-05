@@ -1,12 +1,12 @@
-import {Suspense,useEffect,useLayoutEffect,useMemo,useState} from 'react'
+import {Suspense,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {ClassroomChat} from '../classroom/ClassroomChat'
 import {officeOpening,readMemory,remember} from '../classroom/memory'
 import {SceneTravel,travel} from '../classroom/SceneTravel'
 import type {ReplyProvider} from '../classroom/classroomDialogue'
 import {OfficeWhack,OfficeTidy} from './OfficeGames'
 import './officeGames.css'
-import {Canvas,useLoader,useThree} from '@react-three/fiber'
-import {CanvasTexture,Mesh,PerspectiveCamera,SRGBColorSpace,VSMShadowMap} from 'three'
+import {Canvas,useLoader,useThree,useFrame} from '@react-three/fiber'
+import {CanvasTexture,Group,Mesh,PerspectiveCamera,SRGBColorSpace,VSMShadowMap,Vector3} from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 
@@ -44,14 +44,25 @@ function Colleague({column,row,look}:{column:number,row:number,look:'cap'|'heads
     </group>}
   </group>
 }
-function Room({onChat}:{onChat:()=>void}){
+function Room({onChat,looking}:{onChat:()=>void,looking:boolean}){
+  const companion=useRef<Group>(null)
+  const {camera}=useThree()
+  useFrame((_,dt)=>{
+    const g=companion.current
+    if(!g)return
+    // 走过去时回头看向镜头；回到默认视角再转回去
+    const goal=looking?Math.atan2(camera.position.x-companionSeat.x,camera.position.z-companionSeat.z):2.84
+    let diff=goal-g.rotation.y
+    diff=Math.atan2(Math.sin(diff),Math.cos(diff))
+    g.rotation.y+=diff*Math.min(1,dt*3.4)
+  })
   return <>
     <OfficeInterior/>
     <Colleague row={0} column={1} look="headset"/>
     <Colleague row={0} column={2} look="cap"/>
     <Colleague row={1} column={0} look="plain"/>
     <Colleague row={1} column={3} look="headset"/>
-    <group position={[companionSeat.x,.402,companionSeat.z]} rotation-y={2.84} onClick={e=>{if(e.delta<5){e.stopPropagation();onChat()}}}>
+    <group ref={companion} position={[companionSeat.x,.402,companionSeat.z]} rotation-y={2.84} onClick={e=>{if(e.delta<5){e.stopPropagation();onChat()}}}>
       <Worker/>
       <group position={[0,.047,-.066]} rotation-y={Math.PI-.1} scale={[1.98,1.45,2]}><RedScarf yarnColor="#884b51"/></group>
     </group>
@@ -67,8 +78,27 @@ function Room({onChat}:{onChat:()=>void}){
     </group>
   </>
 }
-function OfficeCamera(){
+function OfficeCamera({mode}:{mode:'idle'|'approach'|'chat'}){
   const {camera,gl,size,invalidate}=useThree()
+  const controlsRef=useRef<OrbitControls|null>(null)
+  const homePos=useRef(new Vector3())
+  const homeTarget=useRef(new Vector3())
+  const blend=useRef(0)
+  const chatPos=useMemo(()=>new Vector3(companionSeat.x+.30,1.42,companionSeat.z+1.42),[])
+  const chatTarget=useMemo(()=>new Vector3(companionSeat.x,1.02,companionSeat.z),[])
+  useFrame((_,dt)=>{
+    const controls=controlsRef.current
+    if(!controls)return
+    const goal=mode==='idle'?0:1
+    const step=dt/1.1
+    blend.current+=Math.sign(goal-blend.current)*Math.min(Math.abs(goal-blend.current),step)
+    const t=blend.current*blend.current*(3-2*blend.current)
+    camera.position.lerpVectors(homePos.current,chatPos,t)
+    controls.target.lerpVectors(homeTarget.current,chatTarget,t)
+    camera.lookAt(controls.target)
+    controls.enabled=t<=0.001
+    invalidate()
+  })
   useLayoutEffect(()=>{
     const lens=camera as PerspectiveCamera
     const portrait=size.width<size.height
@@ -79,12 +109,27 @@ function OfficeCamera(){
     controls.minAzimuthAngle=-.65;controls.maxAzimuthAngle=.80;controls.minPolarAngle=1.03;controls.maxPolarAngle=1.54
     const redraw=()=>invalidate()
     controls.update();controls.addEventListener('change',redraw);invalidate()
-    return ()=>{controls.removeEventListener('change',redraw);controls.dispose()}
+    controlsRef.current=controls
+    homePos.current.copy(lens.position)
+    homeTarget.current.copy(controls.target)
+    return ()=>{controlsRef.current=null;controls.removeEventListener('change',redraw);controls.dispose()}
   },[camera,gl,size.width,size.height,invalidate])
   return null
 }
 export default function Office(){
   const [chatting,setChatting]=useState(()=>new URLSearchParams(location.search).get('chat')==='1')
+  const [phase,setPhase]=useState<'idle'|'approach'|'chat'>('idle')
+  const approachTimer=useRef<number|undefined>(undefined)
+  function startChat(){
+    if(phase==='chat')return
+    setPhase('approach')
+    window.clearTimeout(approachTimer.current)
+    approachTimer.current=window.setTimeout(()=>{setPhase('chat');setChatting(true)},1150)
+  }
+  function endChat(){
+    window.clearTimeout(approachTimer.current)
+    setChatting(false);setPhase('idle')
+  }
   const [opening]=useState(()=>officeOpening(readMemory()))
   useEffect(()=>{remember({lastVisit:'office'})},[])
   const [game,setGame]=useState<'none'|'whack'|'tidy'>('none')
@@ -95,16 +140,16 @@ export default function Office(){
       <directionalLight position={[4.3,4.8,3.2]} intensity={1.68} color="#f4f8fe" castShadow shadow-mapSize={[2048,2048]}
         shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8}
         shadow-normalBias={.012} shadow-bias={-.00015} shadow-radius={6} shadow-blurSamples={8}/>
-      <Suspense fallback={null}><Room onChat={()=>setChatting(true)}/></Suspense><OfficeCamera/>
+      <Suspense fallback={null}><Room onChat={startChat} looking={phase!=='idle'}/></Suspense><OfficeCamera mode={phase}/>
     </Canvas></section><header><span>刘看山的平行世界</span><h1>共享办公室</h1></header>
     <footer><div className="caption"><strong>刘看山的工位</strong><span>拖动环顾 · 滚轮拉近</span></div><nav>
-      <button className="office-chat" onClick={()=>setChatting(true)}>和刘看山聊天</button>
+      <button className="office-chat" onClick={startChat}>和刘看山聊天</button>
       <button className="office-game-entry" onClick={()=>setGame('whack')}>老板来了</button>
       <button className="office-game-entry" onClick={()=>setGame('tidy')}>收拾工位</button>
       <button className="office-link" onClick={()=>travel('classroom')}>回到教室</button></nav></footer>
     {game==='whack'&&<OfficeWhack onClose={()=>setGame('none')}/>}
     {game==='tidy'&&<OfficeTidy onClose={()=>setGame('none')}/>}
-    {chatting&&<ClassroomChat apiScene="office" opening={opening} reply={officeReply} context="办公室" onEnd={()=>setChatting(false)}/>}
+    {chatting&&<ClassroomChat apiScene="office" opening={opening} reply={officeReply} context="办公室" onEnd={endChat}/>}
     <SceneTravel/>
   </main>
 }
