@@ -50,7 +50,7 @@
 
 ### 免安装版（解压即用，推荐）
 
-1. 打开 [v0.5.3 Release](https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.5.0)，下载 `刘看山桌宠-final-v0.5.3.zip`。
+1. 下载 [v0.5.3 免安装版 ZIP](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.3/-final-v0.5.3.zip)。
 2. 解压到任意文件夹。
 3. 双击 `启动看山.bat` 运行。
 
@@ -59,7 +59,7 @@ SHA256：`19594AEF9E57935AFB082FB3045CB3C81A0704FBE9EFB8F10149D0295C95BA54`。
 
 ### 安装版
 
-1. 打开 [v0.5.3 Release](https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.5.0)，下载 `Liukanshan-Setup-0.5.3-x64.exe`。
+1. 下载 [v0.5.3 Windows x64 安装程序](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.3/Liukanshan-Setup-0.5.3-x64.exe)。
 2. 双击安装；出现「Windows 已保护你的电脑」时点「更多信息 → 仍要运行」（未做代码签名）。
 3. 装完自动启动；聊天配置已内置，不需要填密钥。
 
