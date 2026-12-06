@@ -187,7 +187,7 @@ function clampToDisplay() {
   const { x, y } = clampToWorkArea(bounds, display.workArea);
 
   if (x !== bounds.x || y !== bounds.y) {
-    win.setBounds({ x, y, width: bounds.width, height: bounds.height });
+    win.setBounds({ x, y, width: WINDOW_WIDTH, height: WINDOW_HEIGHT });
   }
 }
 
@@ -2163,10 +2163,12 @@ function beginDrag() {
       return;
     }
     const point = screen.getCursorScreenPoint();
-    win.setPosition(
-      Math.round(point.x - dragGrabOffset.x),
-      Math.round(point.y - dragGrabOffset.y),
-    );
+    const x = Math.round(point.x - dragGrabOffset.x);
+    const y = Math.round(point.y - dragGrabOffset.y);
+    const cur = win.getBounds();
+    if (x !== cur.x || y !== cur.y) {
+      win.setBounds({ x, y, width: WINDOW_WIDTH, height: WINDOW_HEIGHT });
+    }
   }, DRAG_INTERVAL_MS);
 
   // 万一 renderer 丢了 pointerup，别让定时器一直跑
@@ -2199,7 +2201,9 @@ function clamp3dBoundsToDisplay(bounds, displayRef, facingOverride) {
   const facing = facingOverride || idle3dFacing;
   const box = clampBodyBoxes[facing] || currentClampBodyBox();
   const { x, y } = clamp3dToWorkArea(bounds, workArea, box);
-  return { x, y, width: bounds.width, height: bounds.height };
+  // Windows 分数 DPI 下，每次回读的 DIP 外框都可能向外取整。
+  // 移动时显式写回设计尺寸，避免下一帧继承并累加这个取整误差。
+  return { x, y, width: PET3D_SIZE, height: PET3D_SIZE };
 }
 
 function stopDrag3d() {
@@ -2236,14 +2240,11 @@ function beginDrag3d() {
     const target = {
       x: Math.round(point.x - drag3dOffset.x),
       y: Math.round(point.y - drag3dOffset.y),
-      width: cur.width,
-      height: cur.height,
     };
     // 每帧按「当前朝向真实身体盒」夹取左右（上下仍按固定值）：窗口能部分出屏，
     // 但角色永远完整留在 workArea 内。
-    // 只在位置真的变化时 setPosition，连续跟手、不瞬跳。
-    const { x, y } = clamp3dBoundsToDisplay(target, cur);
-    if (x !== cur.x || y !== cur.y) pet3dWindow.setPosition(x, y);
+    const clamped = clamp3dBoundsToDisplay(target, cur);
+    if (clamped.x !== cur.x || clamped.y !== cur.y) pet3dWindow.setBounds(clamped);
   }, DRAG_INTERVAL_MS);
   drag3dWatchdog = setTimeout(endDrag3d, DRAG_WATCHDOG_MS);
 }
