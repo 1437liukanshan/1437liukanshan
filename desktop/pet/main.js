@@ -14,9 +14,11 @@ const {
 } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
-if (process.env.LKS_E2E === '1' && process.env.LKS_TEST_USER_DATA) {
-  fs.mkdirSync(process.env.LKS_TEST_USER_DATA, { recursive: true });
-  app.setPath('userData', process.env.LKS_TEST_USER_DATA);
+const profileDirectory = (process.env.LKS_E2E === '1' && process.env.LKS_TEST_USER_DATA)
+  || process.env.LKS_PORTABLE_PROFILE;
+if (profileDirectory) {
+  fs.mkdirSync(profileDirectory, { recursive: true });
+  app.setPath('userData', path.resolve(profileDirectory));
 }
 
 /* 打包后/从快捷方式启动时没有控制台，stdout/stderr 可能是坏管道。

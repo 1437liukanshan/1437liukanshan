@@ -1,5 +1,6 @@
+import {drawRooftopFilm} from './rooftopFilm'
 import {useLayoutEffect,useMemo} from 'react'
-import {useLoader} from '@react-three/fiber'
+import {useLoader,useThree} from '@react-three/fiber'
 import {Texture,TextureLoader} from 'three'
 import {BoxGeometry,BufferGeometry,CanvasTexture,CylinderGeometry,DoubleSide,Euler,Group,Mesh,MeshBasicMaterial,MeshStandardMaterial,Quaternion,RepeatWrapping,SphereGeometry,SRGBColorSpace,Vector3} from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -84,6 +85,23 @@ function makeInterior(skyline:Texture){
       ctx.fillRect(235+i*88,y-6,i===2?79:139,21)
     })
   })
+  const filmWidth=320,filmHeight=180
+  const film=painted(filmWidth*2,filmHeight*2,ctx=>{
+    ctx.drawImage(schedule.image,0,0,ctx.canvas.width,ctx.canvas.height)
+  })
+  const filmContext=film.image.getContext('2d') as CanvasRenderingContext2D
+  materials.set('film',new MeshBasicMaterial({map:film,toneMapped:false}))
+  function updateFilm(seconds:number){
+    filmContext.save()
+    filmContext.translate(filmWidth,filmHeight)
+    filmContext.beginPath()
+    filmContext.rect(0,0,filmWidth,filmHeight)
+    filmContext.clip()
+    drawRooftopFilm(filmContext,seconds)
+    filmContext.restore()
+    film.needsUpdate=true
+  }
+  updateFilm(0)
   materials.set('schedule',new MeshBasicMaterial({map:schedule}))
   const shadow=painted(128,128,ctx=>{
     const glow=ctx.createRadialGradient(64,64,6,64,64,64)
@@ -155,14 +173,14 @@ function makeInterior(skyline:Texture){
       part(leaf,end,i%3?'#73876e':'#526f63')
     }
   }
-  function monitor(x:number,z:number,face:number,companion=false){
-    const width=companion ? .82 : .624,height=width*9/16
+  function monitor(x:number,z:number,face:number,companion=false,watchingFilm=false){
+    const width=companion ? .82 : watchingFilm ? .76 : .624,height=width*9/16
     const y=top+.14+height/2
     contact(x,top+.001,z,.45,.25)
     box([x,top+.015,z],[.26,.024,.15],'#c4cbcc',.009)
     box([x,top+.12,z-.049*face],[.052,.22,.039],'#a6afb2',.008)
     box([x,y,z],[width,height,.032],'#41494e',.014)
-    box([x,y,z+.017*face],[width-.021,height-.022,.002],companion?'schedule':'screen')
+    box([x,y,z+.017*face],[width-.021,height-.022,.002],companion?'schedule':watchingFilm?'film':'screen')
     box([x,y,z-.0165*face],[width-.024,height-.022,.013],'#849096',.006)
     for(let i=0;i<5;i++)box([x+.19,top+.24+i*.012,z-.024*face],[.074,.003,.002],'#727e83')
     box([x,top+.265,z-.029*face],[.08,.1,.014],'#a9b3b7',.006)
@@ -227,9 +245,11 @@ function makeInterior(skyline:Texture){
     for(const [i,x] of seatColumns.entries()){
       const face=deskSide(r,i)
       box([x,top+.148,z],[1.63,.29,.045],'felt',.019)
-      monitor(x-.12,z+face*.18,face);keyboard(x-.1,z+face*.43)
+      const watchingFilm=r===0&&i===2
+      const monitorX=x+(watchingFilm ? .48 : -.12)
+      monitor(monitorX,z+face*.18,face,false,watchingFilm);keyboard(x-.1,z+face*.43)
       chair(x-.09,z+face*.86,-face);drawer(x+.54,z+face*.30)
-      if(i%2===r)lamp(x+.57,z+.19,1)
+      if(i%2===r)lamp(x+(watchingFilm ? -.57 : .57),z+.19,1)
       else plant(x-.6,top,z+.18,.84)
     }
   }
@@ -253,10 +273,10 @@ function makeInterior(skyline:Texture){
     root.add(mesh)
     for(const g of list)g.dispose()
   }
-  return {root,dispose(){
+  return {root,updateFilm,dispose(){
     for(const m of root.children)(m as Mesh).geometry.dispose()
     for(const m of materials.values())m.dispose()
-    for(const tex of [carpet,felt,screen,schedule,shadow])tex.dispose()
+    for(const tex of [carpet,felt,screen,film,schedule,shadow])tex.dispose()
   }}
 }
 
@@ -264,6 +284,16 @@ export function OfficeInterior(){
   const skyline=useLoader(TextureLoader,new URL('../assets/realism/office-skyline.jpg',import.meta.url).href)
   skyline.colorSpace=SRGBColorSpace
   const interior=useMemo(()=>makeInterior(skyline),[skyline])
+  const invalidate=useThree(state=>state.invalidate)
+  useLayoutEffect(()=>{
+    const start=performance.now()
+    const timer=window.setInterval(()=>{
+      if(document.hidden)return
+      interior.updateFilm((performance.now()-start)/1000)
+      invalidate()
+    },1000/18)
+    return ()=>window.clearInterval(timer)
+  },[interior,invalidate])
   useLayoutEffect(()=>()=>interior.dispose(),[interior])
   return <primitive object={interior.root}/>
 }

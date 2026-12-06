@@ -1,6 +1,6 @@
 {
   "name": "liukanshan-pet",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "private": true,
   "description": "刘看山桌宠预览版：桌面陪伴、教室、办公室和聊天",
   "main": "main.js",
@@ -36,16 +36,32 @@
       "assets/**/*",
       "resources/tray.png",
       "package.json",
-      "!**/*.map"
+      "!**/*.map",
+      "!node_modules/node-win-x64/**/*"
     ],
     "extraResources": [
       {
+        "to": "runtime",
+        "from": "node_modules/node-win-x64/bin",
+        "filter": [
+          "node.exe"
+        ]
+      },
+      {
         "from": "resources/runtime",
-        "to": "runtime"
+        "to": "runtime",
+        "filter": [
+          "LICENSE-node.txt"
+        ]
       },
       {
         "from": "resources/chat",
-        "to": "chat"
+        "to": "chat",
+        "filter": [
+          "desktop-entry.mjs",
+          "src/**/*.mjs",
+          "public/**/*"
+        ]
       },
       {
         "from": "classroom/dist",
@@ -69,6 +85,10 @@
       "createStartMenuShortcut": true,
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
-    }
+    },
+    "beforePack": "./scripts/prepare-windows.cjs"
+  },
+  "optionalDependencies": {
+    "node-win-x64": "24.13.0"
   }
 }

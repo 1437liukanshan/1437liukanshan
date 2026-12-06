@@ -61,9 +61,13 @@ SHA256：`19594AEF9E57935AFB082FB3045CB3C81A0704FBE9EFB8F10149D0295C95BA54`。
 
 1. 下载 [v0.5.3 Windows x64 安装程序](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.3/Liukanshan-Setup-0.5.3-x64.exe)。
 2. 双击安装；出现「Windows 已保护你的电脑」时点「更多信息 → 仍要运行」（未做代码签名）。
-3. 装完自动启动；聊天配置已内置，不需要填密钥。
+3. 装完自动启动。0.5.4 起，新安装可以离线聊天，消息会标明「模拟回复」。
 
 SHA256：`ADB1970E136F1D8718F9CACEDFF6668D9D9669C7C59B349912B6018705507646`。
+
+### 聊天和本地记录
+
+使用真实模型时，在安装版的 `%APPDATA%\liukanshan-pet\chat.env` 或免安装版的 `profile\chat.env` 中填写 `DEEPSEEK_API_KEY=你的个人密钥`，退出并重新启动。安装版沿用原用户目录；如果曾使用旧版便携包，可以在退出应用后将旧用户目录复制成解压目录的 `profile` 来迁移记录。新版发布包只包含聊天程序。
 
 ## 仓库结构
 
@@ -77,22 +81,18 @@ src/ public/ test/  早期聊天模块（Node 服务 + 测试）
 
 ## 本地开发
 
+在仓库根目录使用 Windows x64 和 Node.js 24 安装依赖。
+
 ```powershell
-# 桌宠
-cd desktop/pet && npm install && npm start
-
-# 教室 / 办公室（Vite）
-cd desktop/classroom && npm install && npm run dev
-
-# 打包 Windows 安装包（先构建 classroom 并同步到 pet/classroom/dist）
-cd desktop/pet && npm run build:win
+npm.cmd ci --prefix desktop/classroom
+npm.cmd ci --prefix desktop/pet
+npm.cmd --prefix desktop/classroom run build
+npm.cmd --prefix desktop/pet start
 ```
 
-注意：`desktop/pet/classroom/dist` 是教室的构建产物，打包前需要先构建并同步；`chat.env`（模型密钥）不进仓库。
+构建安装程序运行 `npm.cmd --prefix desktop/pet run build:win`。打包钩子会重新编译场景、同步教室和办公室资源，并检查聊天运行时能否加载 SQLite。制作便携 ZIP 时，将 `desktop/pet/scripts/启动看山.bat` 放在 `win-unpacked` 的主程序旁，压缩整个目录的内容。
 
 ## 已知限制
 
-- 安装包未做代码签名。
-- 聊天依赖网络与演示用密钥，密钥有消费上限，比赛结束后会撤销。
-- 教室里的猜拳 / 五子棋 / 你画我猜仍建议现场人工点测。
-- 「十年后」目前主要靠场景、模型和聊天口吻表达，还没有跨场景的剧情记忆（见下方改进方向）。
+- Windows 安装程序尚未做代码签名。
+- 真实模型需要网络和可用的个人密钥。离线模式使用预设回复。

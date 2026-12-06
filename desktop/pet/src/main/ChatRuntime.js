@@ -9,15 +9,9 @@ function start() {
   starting = new Promise((resolve, reject) => {
     const resources = app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '../../resources');
     const configFile = process.env.LKS_CONFIG_FILE || path.join(app.getPath('userData'), 'chat.env');
-    // 首次启动把安装包内置的聊天配置复制到用户目录：接收方装完即可对话，无需再填密钥。
-    try {
-      const bundledConfig = path.join(resources, 'chat/chat.env');
-      if (!process.env.LKS_CONFIG_FILE && !fs.existsSync(configFile) && fs.existsSync(bundledConfig)) {
-        fs.mkdirSync(path.dirname(configFile), { recursive: true });
-        fs.copyFileSync(bundledConfig, configFile);
-      }
-    } catch (error) { console.error('[chat] 内置配置初始化失败：' + error.message); }
-    child = spawn(path.join(resources, 'runtime/node.exe'), [path.join(resources, 'chat/desktop-entry.mjs')], {
+    const runtime = app.isPackaged ? path.join(resources, 'runtime/node.exe')
+      : process.platform === 'win32' ? require.resolve('node-win-x64/bin/node.exe') : 'node';
+    child = spawn(runtime, [path.join(resources, 'chat/desktop-entry.mjs')], {
       windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
       env: { ...process.env, LKS_DATA_DIR: path.join(app.getPath('userData'), 'chat'),
         LKS_CONFIG_FILE: configFile },

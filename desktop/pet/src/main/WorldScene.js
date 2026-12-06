@@ -6,8 +6,8 @@
  *
  * 教室构建目录解析顺序：
  *   1. 环境变量 LKS_CLASSROOM_DIST
- *   2. <本项目>/classroom/dist（随包拷贝）
- *   3. <仓库根>/classroom/dist（团队仓库里两个目录并列时）
+ *   2. 安装目录 resources/classroom/dist 或开发目录 desktop/classroom/dist
+ *   3. desktop/pet/classroom/dist（打包前同步的副本）
  */
 const { BrowserWindow, ipcMain, app } = require('electron');
 const chatRuntime = require('./ChatRuntime');
@@ -44,28 +44,12 @@ let port = 0;
 let exitHandler = null;
 let closingByCode = false;
 
-function findRepoRoot(start) {
-  let dir = start;
-  for (let i = 0; i < 8; i += 1) {
-    try {
-      if (fs.existsSync(path.join(dir, '.git'))) return dir;
-    } catch (error) {
-      // 忽略：权限或路径异常时继续往上找
-    }
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return null;
-}
-
 function resolveDist() {
-  const repoRoot = findRepoRoot(__dirname);
   const candidates = [
     process.env.LKS_CLASSROOM_DIST,
     app.isPackaged ? path.join(process.resourcesPath,'classroom/dist') : null,
-    path.resolve(__dirname, '../../classroom/dist'),
-    repoRoot ? path.join(repoRoot, 'classroom', 'dist') : null,
+    !app.isPackaged ? path.resolve(PROJECT_ROOT, '../classroom/dist') : null,
+    path.join(PROJECT_ROOT, 'classroom/dist'),
   ].filter(Boolean);
   for (const dir of candidates) {
     try {
