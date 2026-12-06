@@ -9,6 +9,8 @@
 import { spawn } from 'node:child_process'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { BANK_URL, parseBank } from '../src/classroom/drawguess/bank.ts'
+import { planReplay } from '../src/classroom/drawguess/replay.ts'
 
 const BASE = process.env.CLASSROOM_URL || 'http://127.0.0.1:5194/'
 const BROWSER = process.env.CLASSROOM_BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
@@ -132,7 +134,12 @@ try {
   }
   check('1.2 秒时仍在逐笔绘制（不是一次性显示）', earlyDrawing)
   await shot('2-drawing-early.png')
-  check('笔迹按时间线播完', await waitFor('画完', async () => !(await panel()).includes('笔尖还在纸上动')))
+  // 完整题库中的长画作会超过常规界面等待时间，另计进场镜头和渲染余量。
+  const bankResponse = await fetch(new URL(BANK_URL, BASE))
+  if (!bankResponse.ok) throw new Error('无法读取测试题库')
+  const durations = parseBank(await bankResponse.json()).map(question => planReplay(question.strokes).durationMs)
+  const replayTimeout = Math.max(0, ...durations) + 10000
+  check('笔迹按时间线播完', await waitFor('画完', async () => !(await panel()).includes('笔尖还在纸上动'), replayTimeout))
   check('播放结束后仍停留在猜题状态', await has('.drawguess-panel form input'))
   await shot('3-drawing-final.png')
 

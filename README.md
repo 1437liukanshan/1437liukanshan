@@ -33,6 +33,7 @@
 ### 办公室（十年后）
 
 - **和刘看山聊天**：口吻从「同学」变成「同组同事」，会聊工位、开会、下班。
+- 戴耳机的同事把动画放在自己显示器的右下角，占四分之一，其余区域仍显示本周工作安排。
 - **老板来了 · 摸鱼打地鼠**：点掉冒头的摸鱼行为，老板路过前全部收起，三条命。
 - **收拾工位**：九十秒内把十六件东西分进抽屉 / 柜子 / 垃圾桶。
 
@@ -50,20 +51,20 @@
 
 ### 免安装版（解压即用，推荐）
 
-1. 下载 [v0.5.3 免安装版 ZIP](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.3/-final-v0.5.3.zip)。
+1. 下载 [v0.5.4 免安装版 ZIP](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-final-v0.5.4.zip)。
 2. 解压到任意文件夹。
 3. 双击 `启动看山.bat` 运行。
 
 不需要 `npm install`，也不需要 `electron .`。首次运行会在解压目录自动创建 `profile`。
-SHA256：`19594AEF9E57935AFB082FB3045CB3C81A0704FBE9EFB8F10149D0295C95BA54`。
+SHA256：`8B85C397EBFC4867D84B9D22D0E9334EFC721EFF4C9342481795DC4FA76E90A5`。
 
 ### 安装版
 
-1. 下载 [v0.5.3 Windows x64 安装程序](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.3/Liukanshan-Setup-0.5.3-x64.exe)。
+1. 下载 [v0.5.4 Windows x64 安装程序](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-Setup-0.5.4-x64.exe)。
 2. 双击安装；出现「Windows 已保护你的电脑」时点「更多信息 → 仍要运行」（未做代码签名）。
 3. 装完自动启动。0.5.4 起，新安装可以离线聊天，消息会标明「模拟回复」。
 
-SHA256：`ADB1970E136F1D8718F9CACEDFF6668D9D9669C7C59B349912B6018705507646`。
+SHA256：`F911D18090E34F097CDC8DFA5E0D7DDC6C05A4E9D1BFE828CBC6B628036A393C`。
 
 ### 聊天和本地记录
 

@@ -4,24 +4,25 @@
 > 详细历史仍在 `outputs/desktop-preview-status.md`；需求基线在 `outputs/product-requirements.md`。
 
 - 最后更新：2026-12-06（Codex）
-- 当前版本：**0.5.3**（办公室走过去聊天）
+- 当前版本：**0.5.4**（办公室摸鱼小窗、场景记忆与分发修复）
 - 同步状态：GitHub **公开**仓库，默认分支 **main**（原 integrate/0.3.2 已合并）；发布走 Release 双资产
 
 ## 当前状态
 
 | 项目 | 状态 |
 |---|---|
-| Windows 安装包 | **0.5.3** 已产出：NSIS x64 175.2 MB + portable zip 216.1 MB |
-| 聊天服务 | 随应用启动，DeepSeek 真实模型；校园/办公室分场景口吻；密钥内置，`chat.env` 不进仓库 |
+| Windows 安装包 | 0.5.4，NSIS x64 182,682,261 字节，便携 ZIP 229,464,552 字节 |
+| 聊天服务 | 分发包自带 Node.js 及 SQLite，首次使用离线模拟回复；真实模型读取个人配置 |
 | 场景功能 | 教室、十年后办公室、跨场景记忆、十年后转场、纸条扔回、办公室走过去聊天、两款小游戏、主动邀请/找话、待办、番茄钟 |
-| 分发 | GitHub Release 双资产（setup + portable）；桌面留一个微信版 zip；机器已安装 0.5.3 |
-| 遗留问题 | 教室三款小游戏已在 0.5.3 源码生产预览中逐项点测；发布包现场复核待做；安装包未签名；演示密钥公开（余额约 ¥19） |
+| 分发 | GitHub Release Windows 安装版与免安装 ZIP，下载入口和 SHA256 见 README |
+| 遗留问题 | 安装包未签名，未走覆盖安装向导，本轮未调用付费真实模型；历史发布包中的演示密钥仍需由持有人撤销 |
 | Git | 默认分支 main；提交后缀 `[dsh]` / `[codex]`；推送前 `git pull --rebase --autostash` |
 
 ## 里程碑
 
 | 日期 | 事件 |
 |---|---|
+| 2026-12-06 | **0.5.4 发布验收（Codex）**：NSIS 解包与原产物 113 个文件逐一校验一致，便携包启动器创建独立 profile。安装包教室、便携包办公室、离线聊天和跨重启纸条记忆通过。100% / 125% / 150% 下关门前中心最大单轴偏差 1.45 DIP；办公室显示器右下角在动，外侧 172,800 个像素与工作表一致。聊天 8/8、桌宠 33/33、画猜逻辑 30/30、画猜界面 34/34、猜拳和五子棋界面验证通过。已修正画猜脚本早于长题目绘制完成而超时的问题。 |
 | 2026-12-06 | **0.5.3 教室小游戏验收（Codex）**：从聊天邀请进入三款游戏，出布获胜、棋盘落子后刘看山画叉、看图输入「雪人」判对。Edge 回归覆盖猜拳胜负平、五子棋双入口/重复落子/重开、你画我猜 34 项检查。修正五子棋脚本被日记本遮住的点击点，更新棋盘投影。生产构建和画猜逻辑测试通过。本轮范围为源码构建的场景预览。 |
 | 2026-12-06 | **0.5.3 下载入口**：README 改为直达 GitHub Release 的安装版和便携版资产；用 Release API 核对两项资产名和 SHA256，均与发布记录一致。 |
 | 2026-11-24 | 聊天模块完成：DeepSeek 接入、三场景、24h 记录、8 项测试 |
@@ -64,7 +65,7 @@
 
 ## 关键决策（后续不要反复推翻）
 
-1. **密钥内置**（2026-12-05 用户明确要求）：安装包携带 `chat.env`，装完即聊。代价：拿到包的人都能提取密钥。轮换方式：替换 `work/desktop-build/pet/resources/chat/chat.env` 后重新打包。
+1. **聊天配置**：0.5.4 起随包提供离线聊天，真实模型读取用户私有配置。此前发布的演示密钥由持有人在服务商侧撤销。
 2. **分发用 zip，不直接发 exe**：实测微信接收 175 MB zip 正常，exe 会被拦。
 3. **appId 变更**：0.3.0 = `com.liukanshan.pet`；0.3.1 起 = `com.liukanshan.desktop.pet`（规避机器级旧版冲突）。
 4. **发布方式**：GitHub Release（tag v0.3.x），`appId` 自 0.3.1 起冻结为 com.liukanshan.desktop.pet，不再变更。`GH_TOKEN` 只在本机使用。
@@ -80,52 +81,26 @@
 - [ ] 决定是否给 DeepSeek key 设消费上限；外泄时换 key 并重打包
 - [x] 接入 GitHub，每步用 `scripts/publish-step.ps1` 提交推送（分支 `integrate/0.3.2`）
 - [x] 建立集成分支并把 `work/desktop-build` 源码纳入版本管理（提交 f0242a4）
-- [ ] 可选：做免安装绿色版（解压即用、无 UAC）用于群发
+- [x] 提供可从解压目录启动并保存资料的免安装版。
 
 ## 构建与验证命令
 
+在仓库根目录执行以下命令。Windows 安装包默认生成在仓库同级的 `outputs/desktop-installer/`。
+
 ```powershell
-$root = "C:\Users\23586\Documents\Codex\2026-11-24\32"
-$node = "C:\Users\23586\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
-$env:PATH = "$root\work\bin;$($node | Split-Path);" + $env:PATH
-$env:ELECTRON_BUILDER_CACHE = "$root\work\electron-builder-cache"
-$env:electron_config_cache = "$root\work\electron-cache"
-$env:npm_config_cache = "$root\work\npm-cache"
-$env:CSC_IDENTITY_AUTO_DISCOVERY = "false"
-Set-Location "$root\work\desktop-build\pet"
-& $node "node_modules\electron-builder\cli.js" --win nsis --x64 --publish never
+npm.cmd ci --prefix desktop/classroom
+npm.cmd ci --prefix desktop/pet
+npm.cmd test
+npm.cmd --prefix desktop/pet test
+npm.cmd --prefix desktop/classroom run check:drawguess
+npm.cmd --prefix desktop/pet run build:win
 ```
 
-- 聊天联调：`node work/desktop-review/verify-chat.mjs <node> <desktop-entry.mjs> <chat.env> campus`
-- 产物：`outputs/desktop-installer/Liukanshan-Setup-<version>-x64.exe` + `win-unpacked/`
-- 说明文档：`outputs/desktop-installer/安装说明.md`
+打包钩子会重新编译场景、同步资源并校验 Node 运行时。将 `desktop/pet/scripts/启动看山.bat` 加入 `win-unpacked` 的一份副本，再压缩该目录内容可得到便携包。下载及聊天配置见 [安装说明](安装说明.md)。
 
-## 文件索引
+## GitHub 同步
 
-| 用途 | 路径 |
-|---|---|
-| 构建工程 | `work/desktop-build/pet`（主进程 `main.js`，聊天 `src/main/ChatRuntime.js`） |
-| 教室场景 | `work/desktop-build/classroom`（Vite 构建到 `dist`） |
-| 聊天服务 | `work/desktop-build/pet/resources/chat`（含 `chat.env`） |
-| 分支源码 | `work/desktop-branches/` |
-| 私钥配置 | `work/liukanshan-private/.env`（不进仓库） |
-| 安装包产物 | `outputs/desktop-installer/` |
-| 需求基线 | `outputs/product-requirements.md` |
-| 历史进度 | `outputs/desktop-preview-status.md` |
-
-## GitHub 同步（a 方案，已接入）
-
-仓库：https://github.com/1437liukanshan/1437liukanshan （私有）
-集成分支：`integrate/0.3.2`（首提交 `f0242a4`，已推送）
-仓库里新增：`desktop/pet/`（Electron 桌宠源码）、`desktop/classroom/`（教室场景源码）、`docs/`（本文件与需求基线）、`scripts/`。
-
-- 每步发布命令：
-  `powershell -ExecutionPolicy Bypass -File scripts\publish-step.ps1 -Message "step: <做了什么> [dsh]"`
-  它会把 `work/desktop-build` 的源码同步进 `repo/desktop`、更新 `docs/PROGRESS.md`、commit、pull --rebase、push。
-- Codex 侧用同名脚本（`[codex]` 后缀），或在仓库里直接 commit+push。
-- 凭据：token 存在 `work/liukanshan-private/github-token.txt`（已被 .gitignore 排除），remote URL 也带 token，仅本地可见。
-- 提交信息：`step: <做了什么> [dsh]` 或 `[codex]`。
-- 推送失败：`git pull --rebase --autostash` 后重试；禁止 force push。
+公开仓库使用 `main`。先执行 `git pull --rebase --autostash origin main`，按步骤提交源码和验收记录并推送。安装程序和便携 ZIP 通过 GitHub Release 分发。历史集成分支及早期构建记录见上面的里程碑。
 
 ## 维护约定
 
@@ -136,3 +111,5 @@ Set-Location "$root\work\desktop-build\pet"
 - 2026-12-06 / 0.5.4 / 补回同事显示器右下角动画，给打包流程加入场景重建、锁定版 Node 运行时和私有配置排除规则，修复开发资源路径及便携 profile。TypeScript 与 Vite 生产构建通过。
 
 - 2026-12-06 / 0.5.4 / 独立场景入口使用同一份本机记忆，猜拳按实际出手累加场次和胜场；桌宠登录项与 Windows 应用标识同步。
+
+- 2026-12-06 / 0.5.4 / [发布安装版和便携版](https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.5.4)，更新 README 下载和安装说明。两份 GitHub 资产的 SHA256 与本地一致。验收使用安装程序解出的程序文件，未在用户现有安装上运行覆盖安装向导，未发送付费模型请求。
