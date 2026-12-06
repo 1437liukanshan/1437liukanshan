@@ -2320,7 +2320,8 @@ function applyAutoLaunch(enabled, options) {
     const settings = { openAtLogin: on, path: process.execPath };
     // 开发模式：electron.exe 需要把项目路径作为参数；打包版直接启动 exe
     if (!app.isPackaged) settings.args = [app.getAppPath()];
-    app.setLoginItemSettings(settings);
+    if (process.env.LKS_PORTABLE_PROFILE) settings.args = ['--user-data-dir=' + app.getPath('userData')];
+    if (process.env.LKS_E2E !== '1') app.setLoginItemSettings(settings);
   } catch (error) {
     console.warn('[auto-launch] 设置失败：', error);
   }
@@ -3223,7 +3224,7 @@ if (!gotLock) {
   });
 
   app.whenReady().then(() => {
-    app.setAppUserModelId('com.liukanshan.pet');
+    app.setAppUserModelId('com.liukanshan.desktop.pet');
     app.setName('刘看山');
     initAutoLaunch();
     Menu.setApplicationMenu(null);

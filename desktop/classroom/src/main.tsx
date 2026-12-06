@@ -11,7 +11,7 @@ import { drawReducer, initialDrawState } from './classroom/drawguess/game'
 import { DrawGuessPanel } from './classroom/drawguess/DrawGuessPanel'
 import {resultLine} from './classroom/RpsSpeech'
 import {SceneTravel,travel} from './classroom/SceneTravel'
-import {remember} from './classroom/memory'
+import {readMemory,remember} from './classroom/memory'
 import './style.css'
 
 import type { HandSign as Hand } from './classroom/PlayerHand'
@@ -41,11 +41,12 @@ function App() {
   },[playingRps,rpsPhase])
   useEffect(()=>{remember({lastVisit:'classroom'})},[])
   function startRps(){
-    remember({rpsPlays:1})
     inspect('seated');setPlayerSign('石头');setRpsPhase('turning');setPlayingRps(true)
   }
   function chooseHand(player:Hand){
     if(rpsPhase!=='choose')return
+    const memory=readMemory()
+    remember({rpsPlays:memory.rpsPlays+1,rpsWins:memory.rpsWins+(player==='布'?1:0)})
     setPlayerSign(player)
     setRpsPulse(n=>n+1);setRpsPhase('revealing')
   }

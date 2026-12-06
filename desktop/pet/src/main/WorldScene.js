@@ -274,6 +274,35 @@ function setExitHandler(handler) {
   exitHandler = typeof handler === 'function' ? handler : null;
 }
 
+// 本地服务每次启动的端口都可能不同。把跨场景记忆放进同一个桌宠资料目录。
+const memoryFile = () => path.join(app.getPath('userData'), 'scene-memory.json');
+function isWorldFrame(event) {
+  return win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame;
+}
+ipcMain.on('world:read-memory', event => {
+  let memory = null;
+  try { if (isWorldFrame(event)) memory = JSON.parse(fs.readFileSync(memoryFile(), 'utf8')); }
+  catch (error) { if (error.code !== 'ENOENT') console.warn('[world] 无法读取场景记忆'); }
+  event.returnValue = memory;
+});
+ipcMain.on('world:save-memory', (event, value) => {
+  if (!isWorldFrame(event) || !value || !['office', 'classroom', null].includes(value.lastVisit)) {
+    event.returnValue = false;
+    return;
+  }
+  const memory = { lastVisit: value.lastVisit };
+  for (const key of ['notesReceived', 'noteBacks', 'rpsPlays', 'rpsWins']) {
+    if (!Number.isSafeInteger(value[key]) || value[key] < 0) { event.returnValue = false; return; }
+    memory[key] = value[key];
+  }
+  try {
+    const file = memoryFile();
+    fs.writeFileSync(file + '.tmp', JSON.stringify(memory));
+    fs.renameSync(file + '.tmp', file);
+    event.returnValue = true;
+  } catch { console.warn('[world] 无法保存场景记忆'); event.returnValue = false; }
+});
+
 ipcMain.on('world:exit', () => {
   if (exitHandler) exitHandler();
   else close();

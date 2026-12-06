@@ -7,12 +7,20 @@ export type Memory = {
   lastVisit: 'classroom' | 'office' | null
 }
 
+type SceneHost = Window & { world?: { readMemory(): Memory | null, saveMemory(memory: Memory): void } }
+
+function desktopHost() {
+  try { return (window.parent as SceneHost).world } catch { return undefined }
+}
+
 const KEY = 'kanshan.memory.v1'
 
 const empty: Memory = { notesReceived: 0, noteBacks: 0, rpsPlays: 0, rpsWins: 0, lastVisit: null }
 
 export function readMemory(): Memory {
   try {
+    const saved = desktopHost()?.readMemory()
+    if (saved) return saved
     const raw = localStorage.getItem(KEY)
     if (!raw) return { ...empty }
     const parsed = JSON.parse(raw) as Partial<Memory>
@@ -24,6 +32,7 @@ export function readMemory(): Memory {
 
 export function remember(patch: Partial<Memory>): Memory {
   const next = { ...readMemory(), ...patch }
+  desktopHost()?.saveMemory(next)
   try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* 隐私模式下静默失败 */ }
   return next
 }
