@@ -5,6 +5,10 @@
 > - **[免安装版 ZIP](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-final-v0.5.4.zip)**：解压后双击 `启动看山.bat`，无需安装。
 > - **[安装版 EXE](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-Setup-0.5.4-x64.exe)**：双击安装，SmartScreen 提示时选「更多信息 → 仍要运行」。
 > - 两个文件在 **[Releases v0.5.4](https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.5.4)** 页面也能下载；点上面的链接可以直接开始下载。
+>
+> **国内网络下载慢时**，可用第三方加速前缀（把原链接拼在 `https://ghfast.top/` 后面，仅作备用，非官方服务）：
+> - 安装版：`https://ghfast.top/https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-Setup-0.5.4-x64.exe`
+> - 免安装版：`https://ghfast.top/https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-final-v0.5.4.zip`
 
 同一个刘看山，住在你电脑里的两个平行世界：**高中教室**，和**十年后的共享办公室**。
 
