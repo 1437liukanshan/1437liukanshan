@@ -9,6 +9,12 @@
 > **国内网络下载慢时**，可用第三方加速前缀（把原链接拼在 `https://ghfast.top/` 后面，仅作备用，非官方服务）：
 > - **[安装版 · 加速下载](https://ghfast.top/https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-Setup-0.5.4-x64.exe)**
 > - **[免安装版 · 加速下载](https://ghfast.top/https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-final-v0.5.4.zip)**
+>
+> **下载失败 / 文件打不开？**
+> - 后缀是 `.crdownload` 或 `.wxdownload`：这是浏览器/微信**没下完**的临时文件，不是安装包。请删掉重下，下载过程中不要关闭浏览器。
+> - 微信内置浏览器下载大文件经常不完整：请复制链接到 **Edge / Chrome**，或用 Motrix、IDM 等支持断点续传的下载工具。
+> - 下载完成后核对大小：安装版 **182,682,261 字节**，免安装版 **229,464,552 字节**；对不上就是没下完。
+> - 校验 SHA256：安装版 `F911D18090E34F097CDC8DFA5E0D7DDC6C05A4E9D1BFE828CBC6B628036A393C`；免安装版 `8B85C397EBFC4867D84B9D22D0E9334EFC721EFF4C9342481795DC4FA76E90A5`。
 
 同一个刘看山，住在你电脑里的两个平行世界：**高中教室**，和**十年后的共享办公室**。
 
