@@ -6,6 +6,8 @@
 > - **[安装版 EXE](https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-Setup-0.5.4-x64.exe)**：双击安装，SmartScreen 提示时选「更多信息 → 仍要运行」。
 > - 两个文件在 **[Releases v0.5.4](https://github.com/1437liukanshan/1437liukanshan/releases/tag/v0.5.4)** 页面也能下载；点上面的链接可以直接开始下载。
 >
+> - 下载遇到问题？看 **[下载与安装说明](下载与安装说明.md)**（文件大小、SHA256、.crdownload 怎么处理）。
+>
 > **国内网络下载慢时**，可用第三方加速前缀（把原链接拼在 `https://ghfast.top/` 后面，仅作备用，非官方服务）：
 > - **[安装版 · 加速下载](https://ghfast.top/https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-Setup-0.5.4-x64.exe)**
 > - **[免安装版 · 加速下载](https://ghfast.top/https://github.com/1437liukanshan/1437liukanshan/releases/download/v0.5.4/Liukanshan-final-v0.5.4.zip)**
