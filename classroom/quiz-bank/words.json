@@ -1,0 +1,1459 @@
+{
+ "version": 1,
+ "updatedAt": "2026-11-27T16:30:41.902Z",
+ "words": [
+  {
+   "id": "w001",
+   "word": "猫",
+   "accept": [
+    "小猫"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w002",
+   "word": "狗",
+   "accept": [
+    "小狗"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w003",
+   "word": "兔子",
+   "accept": [
+    "小兔"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w004",
+   "word": "大象",
+   "accept": [
+    "象"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w005",
+   "word": "长颈鹿",
+   "accept": [
+    "鹿"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w006",
+   "word": "熊猫",
+   "accept": [
+    "大熊猫"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w007",
+   "word": "老虎",
+   "accept": [
+    "虎"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w008",
+   "word": "狮子",
+   "accept": [
+    "狮"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w009",
+   "word": "猴子",
+   "accept": [
+    "猴"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w010",
+   "word": "企鹅",
+   "accept": [],
+   "category": "动物"
+  },
+  {
+   "id": "w011",
+   "word": "蛇",
+   "accept": [
+    "小蛇"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w012",
+   "word": "金鱼",
+   "accept": [
+    "鱼"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w013",
+   "word": "螃蟹",
+   "accept": [
+    "蟹"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w014",
+   "word": "章鱼",
+   "accept": [
+    "八爪鱼"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w015",
+   "word": "蝴蝶",
+   "accept": [
+    "蝶"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w016",
+   "word": "蜜蜂",
+   "accept": [
+    "蜂"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w017",
+   "word": "蜗牛",
+   "accept": [],
+   "category": "动物"
+  },
+  {
+   "id": "w018",
+   "word": "乌龟",
+   "accept": [
+    "龟"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w019",
+   "word": "青蛙",
+   "accept": [
+    "蛙"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w020",
+   "word": "公鸡",
+   "accept": [
+    "鸡"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w021",
+   "word": "鸭子",
+   "accept": [
+    "鸭"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w022",
+   "word": "猫头鹰",
+   "accept": [],
+   "category": "动物"
+  },
+  {
+   "id": "w023",
+   "word": "鲸鱼",
+   "accept": [
+    "鲸"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w024",
+   "word": "恐龙",
+   "accept": [
+    "霸王龙"
+   ],
+   "category": "动物"
+  },
+  {
+   "id": "w025",
+   "word": "西瓜",
+   "accept": [
+    "瓜"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w026",
+   "word": "苹果",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w027",
+   "word": "香蕉",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w028",
+   "word": "葡萄",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w029",
+   "word": "草莓",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w030",
+   "word": "菠萝",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w031",
+   "word": "冰淇淋",
+   "accept": [
+    "冰激凌",
+    "雪糕"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w032",
+   "word": "蛋糕",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w033",
+   "word": "面包",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w034",
+   "word": "汉堡",
+   "accept": [
+    "汉堡包"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w035",
+   "word": "披萨",
+   "accept": [
+    "比萨"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w036",
+   "word": "鸡蛋",
+   "accept": [
+    "蛋"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w037",
+   "word": "面条",
+   "accept": [
+    "面"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w038",
+   "word": "饺子",
+   "accept": [
+    "水饺"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w039",
+   "word": "包子",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w040",
+   "word": "糖葫芦",
+   "accept": [
+    "冰糖葫芦"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w041",
+   "word": "奶茶",
+   "accept": [
+    "珍珠奶茶"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w042",
+   "word": "可乐",
+   "accept": [
+    "可口可乐"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w043",
+   "word": "棒棒糖",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w044",
+   "word": "巧克力",
+   "accept": [
+    "朱古力"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w045",
+   "word": "火锅",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w046",
+   "word": "烤串",
+   "accept": [
+    "羊肉串",
+    "串串"
+   ],
+   "category": "食物"
+  },
+  {
+   "id": "w047",
+   "word": "寿司",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w048",
+   "word": "爆米花",
+   "accept": [],
+   "category": "食物"
+  },
+  {
+   "id": "w049",
+   "word": "雨伞",
+   "accept": [
+    "伞"
+   ],
+   "category": "日常物品"
+  },
+  {
+   "id": "w050",
+   "word": "眼镜",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w051",
+   "word": "手表",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w052",
+   "word": "手机",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w053",
+   "word": "电脑",
+   "accept": [
+    "计算机"
+   ],
+   "category": "日常物品"
+  },
+  {
+   "id": "w054",
+   "word": "台灯",
+   "accept": [
+    "灯"
+   ],
+   "category": "日常物品"
+  },
+  {
+   "id": "w055",
+   "word": "闹钟",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w056",
+   "word": "钥匙",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w057",
+   "word": "剪刀",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w058",
+   "word": "铅笔",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w059",
+   "word": "书包",
+   "accept": [
+    "包"
+   ],
+   "category": "日常物品"
+  },
+  {
+   "id": "w060",
+   "word": "水杯",
+   "accept": [
+    "杯子"
+   ],
+   "category": "日常物品"
+  },
+  {
+   "id": "w061",
+   "word": "牙刷",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w062",
+   "word": "梳子",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w063",
+   "word": "镜子",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w064",
+   "word": "电视",
+   "accept": [
+    "电视机"
+   ],
+   "category": "日常物品"
+  },
+  {
+   "id": "w065",
+   "word": "冰箱",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w066",
+   "word": "电风扇",
+   "accept": [
+    "风扇"
+   ],
+   "category": "日常物品"
+  },
+  {
+   "id": "w067",
+   "word": "灯泡",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w068",
+   "word": "电池",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w069",
+   "word": "钱包",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w070",
+   "word": "口罩",
+   "accept": [],
+   "category": "日常物品"
+  },
+  {
+   "id": "w071",
+   "word": "吹风机",
+   "accept": [
+    "电吹风"
+   ],
+   "category": "日常物品"
+  },
+  {
+   "id": "w072",
+   "word": "遥控器",
+   "accept": [
+    "遥控"
+   ],
+   "category": "日常物品"
+  },
+  {
+   "id": "w073",
+   "word": "自行车",
+   "accept": [
+    "单车",
+    "脚踏车"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w074",
+   "word": "汽车",
+   "accept": [
+    "小汽车"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w075",
+   "word": "公交车",
+   "accept": [
+    "巴士",
+    "公交"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w076",
+   "word": "火车",
+   "accept": [
+    "列车"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w077",
+   "word": "飞机",
+   "accept": [
+    "客机"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w078",
+   "word": "轮船",
+   "accept": [
+    "船"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w079",
+   "word": "摩托车",
+   "accept": [
+    "摩托"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w080",
+   "word": "地铁",
+   "accept": [
+    "地下铁"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w081",
+   "word": "热气球",
+   "accept": [],
+   "category": "交通"
+  },
+  {
+   "id": "w082",
+   "word": "滑板",
+   "accept": [],
+   "category": "交通"
+  },
+  {
+   "id": "w083",
+   "word": "三轮车",
+   "accept": [
+    "三轮"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w084",
+   "word": "救护车",
+   "accept": [
+    "急救车"
+   ],
+   "category": "交通"
+  },
+  {
+   "id": "w085",
+   "word": "警车",
+   "accept": [],
+   "category": "交通"
+  },
+  {
+   "id": "w086",
+   "word": "拖拉机",
+   "accept": [],
+   "category": "交通"
+  },
+  {
+   "id": "w087",
+   "word": "火箭",
+   "accept": [],
+   "category": "交通"
+  },
+  {
+   "id": "w088",
+   "word": "帆船",
+   "accept": [],
+   "category": "交通"
+  },
+  {
+   "id": "w089",
+   "word": "太阳",
+   "accept": [
+    "日头"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w090",
+   "word": "月亮",
+   "accept": [
+    "月牙",
+    "月球"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w091",
+   "word": "星星",
+   "accept": [
+    "星"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w092",
+   "word": "云",
+   "accept": [
+    "云朵",
+    "白云"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w093",
+   "word": "彩虹",
+   "accept": [],
+   "category": "自然"
+  },
+  {
+   "id": "w094",
+   "word": "雨滴",
+   "accept": [
+    "雨"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w095",
+   "word": "雪人",
+   "accept": [
+    "雪娃娃"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w096",
+   "word": "闪电",
+   "accept": [
+    "雷"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w097",
+   "word": "火山",
+   "accept": [],
+   "category": "自然"
+  },
+  {
+   "id": "w098",
+   "word": "高山",
+   "accept": [
+    "山"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w099",
+   "word": "大树",
+   "accept": [
+    "树"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w100",
+   "word": "小花",
+   "accept": [
+    "花"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w101",
+   "word": "仙人掌",
+   "accept": [
+    "仙人球"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w102",
+   "word": "蘑菇",
+   "accept": [
+    "菇"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w103",
+   "word": "树叶",
+   "accept": [
+    "叶子"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w104",
+   "word": "小河",
+   "accept": [
+    "河"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w105",
+   "word": "海浪",
+   "accept": [
+    "浪"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w106",
+   "word": "沙滩",
+   "accept": [
+    "海滩"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w107",
+   "word": "石头",
+   "accept": [
+    "石"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w108",
+   "word": "篝火",
+   "accept": [
+    "火堆"
+   ],
+   "category": "自然"
+  },
+  {
+   "id": "w109",
+   "word": "房子",
+   "accept": [
+    "屋子"
+   ],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w110",
+   "word": "学校",
+   "accept": [
+    "校园"
+   ],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w111",
+   "word": "医院",
+   "accept": [],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w112",
+   "word": "桥",
+   "accept": [
+    "小桥"
+   ],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w113",
+   "word": "城堡",
+   "accept": [],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w114",
+   "word": "帐篷",
+   "accept": [],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w115",
+   "word": "摩天轮",
+   "accept": [],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w116",
+   "word": "灯塔",
+   "accept": [],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w117",
+   "word": "水井",
+   "accept": [
+    "井"
+   ],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w118",
+   "word": "楼梯",
+   "accept": [
+    "台阶"
+   ],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w119",
+   "word": "电梯",
+   "accept": [
+    "升降机"
+   ],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w120",
+   "word": "邮筒",
+   "accept": [],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w121",
+   "word": "公交站",
+   "accept": [
+    "车站"
+   ],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w122",
+   "word": "篮球架",
+   "accept": [
+    "球架"
+   ],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w123",
+   "word": "旗杆",
+   "accept": [],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w124",
+   "word": "滑梯",
+   "accept": [
+    "滑滑梯"
+   ],
+   "category": "建筑与地点"
+  },
+  {
+   "id": "w125",
+   "word": "黑板",
+   "accept": [],
+   "category": "学习用品"
+  },
+  {
+   "id": "w126",
+   "word": "粉笔",
+   "accept": [],
+   "category": "学习用品"
+  },
+  {
+   "id": "w127",
+   "word": "课本",
+   "accept": [
+    "书"
+   ],
+   "category": "学习用品"
+  },
+  {
+   "id": "w128",
+   "word": "圆规",
+   "accept": [],
+   "category": "学习用品"
+  },
+  {
+   "id": "w129",
+   "word": "三角尺",
+   "accept": [
+    "三角板"
+   ],
+   "category": "学习用品"
+  },
+  {
+   "id": "w130",
+   "word": "橡皮",
+   "accept": [
+    "橡皮擦"
+   ],
+   "category": "学习用品"
+  },
+  {
+   "id": "w131",
+   "word": "订书机",
+   "accept": [
+    "订书器"
+   ],
+   "category": "学习用品"
+  },
+  {
+   "id": "w132",
+   "word": "地球仪",
+   "accept": [
+    "地球"
+   ],
+   "category": "学习用品"
+  },
+  {
+   "id": "w133",
+   "word": "显微镜",
+   "accept": [],
+   "category": "学习用品"
+  },
+  {
+   "id": "w134",
+   "word": "试管",
+   "accept": [],
+   "category": "学习用品"
+  },
+  {
+   "id": "w135",
+   "word": "计算器",
+   "accept": [],
+   "category": "学习用品"
+  },
+  {
+   "id": "w136",
+   "word": "课桌",
+   "accept": [
+    "桌子"
+   ],
+   "category": "学习用品"
+  },
+  {
+   "id": "w137",
+   "word": "椅子",
+   "accept": [],
+   "category": "学习用品"
+  },
+  {
+   "id": "w138",
+   "word": "时钟",
+   "accept": [
+    "钟"
+   ],
+   "category": "学习用品"
+  },
+  {
+   "id": "w139",
+   "word": "书签",
+   "accept": [],
+   "category": "学习用品"
+  },
+  {
+   "id": "w140",
+   "word": "笔袋",
+   "accept": [
+    "笔盒"
+   ],
+   "category": "学习用品"
+  },
+  {
+   "id": "w141",
+   "word": "笑脸",
+   "accept": [
+    "笑"
+   ],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w142",
+   "word": "眼睛",
+   "accept": [
+    "眼"
+   ],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w143",
+   "word": "手掌",
+   "accept": [
+    "手"
+   ],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w144",
+   "word": "脚印",
+   "accept": [
+    "脚"
+   ],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w145",
+   "word": "牙齿",
+   "accept": [
+    "牙"
+   ],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w146",
+   "word": "机器人",
+   "accept": [],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w147",
+   "word": "超人",
+   "accept": [
+    "超级英雄"
+   ],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w148",
+   "word": "海盗",
+   "accept": [],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w149",
+   "word": "小丑",
+   "accept": [],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w150",
+   "word": "医生",
+   "accept": [
+    "大夫"
+   ],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w151",
+   "word": "警察",
+   "accept": [],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w152",
+   "word": "老师",
+   "accept": [
+    "教师"
+   ],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w153",
+   "word": "圣诞老人",
+   "accept": [],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w154",
+   "word": "外星人",
+   "accept": [],
+   "category": "人物与角色"
+  },
+  {
+   "id": "w155",
+   "word": "跑步",
+   "accept": [
+    "跑"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w156",
+   "word": "睡觉",
+   "accept": [
+    "睡"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w157",
+   "word": "吃饭",
+   "accept": [
+    "吃"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w158",
+   "word": "跳绳",
+   "accept": [],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w159",
+   "word": "游泳",
+   "accept": [
+    "游"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w160",
+   "word": "骑车",
+   "accept": [
+    "骑自行车",
+    "骑单车"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w161",
+   "word": "打篮球",
+   "accept": [
+    "篮球"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w162",
+   "word": "唱歌",
+   "accept": [
+    "唱"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w163",
+   "word": "跳舞",
+   "accept": [
+    "跳"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w164",
+   "word": "看书",
+   "accept": [
+    "读书"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w165",
+   "word": "写字",
+   "accept": [
+    "写"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w166",
+   "word": "刷牙",
+   "accept": [],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w167",
+   "word": "洗手",
+   "accept": [],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w168",
+   "word": "打电话",
+   "accept": [
+    "通电话"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w169",
+   "word": "拍照",
+   "accept": [
+    "照相"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w170",
+   "word": "打伞",
+   "accept": [
+    "撑伞"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w171",
+   "word": "扫地",
+   "accept": [
+    "打扫"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w172",
+   "word": "浇花",
+   "accept": [
+    "浇水"
+   ],
+   "category": "动作与生活"
+  },
+  {
+   "id": "w173",
+   "word": "礼物",
+   "accept": [
+    "礼品"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w174",
+   "word": "气球",
+   "accept": [],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w175",
+   "word": "烟花",
+   "accept": [
+    "烟火"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w176",
+   "word": "灯笼",
+   "accept": [
+    "红灯笼"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w177",
+   "word": "粽子",
+   "accept": [],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w178",
+   "word": "圣诞树",
+   "accept": [],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w179",
+   "word": "爱心",
+   "accept": [
+    "心"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w180",
+   "word": "五角星",
+   "accept": [
+    "星"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w181",
+   "word": "音符",
+   "accept": [
+    "音乐符号"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w182",
+   "word": "皇冠",
+   "accept": [
+    "王冠"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w183",
+   "word": "奖杯",
+   "accept": [],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w184",
+   "word": "红包",
+   "accept": [
+    "压岁钱"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w185",
+   "word": "鞭炮",
+   "accept": [
+    "炮仗"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w186",
+   "word": "月饼",
+   "accept": [],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w187",
+   "word": "风筝",
+   "accept": [
+    "纸鸢"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w188",
+   "word": "许愿瓶",
+   "accept": [
+    "漂流瓶"
+   ],
+   "category": "节日与符号"
+  },
+  {
+   "id": "w189",
+   "word": "足球",
+   "accept": [],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w190",
+   "word": "篮球",
+   "accept": [],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w191",
+   "word": "乒乓球",
+   "accept": [],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w192",
+   "word": "羽毛球",
+   "accept": [],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w193",
+   "word": "秋千",
+   "accept": [],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w194",
+   "word": "陀螺",
+   "accept": [],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w195",
+   "word": "跳房子",
+   "accept": [
+    "跳格子"
+   ],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w196",
+   "word": "捉迷藏",
+   "accept": [
+    "躲猫猫"
+   ],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w197",
+   "word": "拼图",
+   "accept": [],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w198",
+   "word": "游戏机",
+   "accept": [],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w199",
+   "word": "弹弓",
+   "accept": [],
+   "category": "运动与娱乐"
+  },
+  {
+   "id": "w200",
+   "word": "跷跷板",
+   "accept": [],
+   "category": "运动与娱乐"
+  }
+ ]
+}
