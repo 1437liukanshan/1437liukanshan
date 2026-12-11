@@ -1,0 +1,58 @@
+/* character3d.css —— 3D 角色预览页：透明底，只放 canvas + 2D 回退图 */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#character-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: transparent;
+}
+
+/* WebGL / GLB 失败时隐藏 canvas */
+#character-canvas.is-off {
+  display: none;
+}
+
+/* 失败时回退到现有 2D 待机图（和桌宠同一份素材） */
+#fallback-pet {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: 220px;
+  height: 220px;
+  transform: translateX(-50%);
+  display: none;
+  pointer-events: none;
+}
+
+#fallback-pet.is-on {
+  display: block;
+}
+
+/* 调试用脚底基线：?guide=1 时显示 */
+#guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  height: 0;
+  border-top: 1px dashed rgba(255, 80, 80, 0.85);
+  display: none;
+  pointer-events: none;
+}
+
+body[data-guide='1'] #guide {
+  display: block;
+}

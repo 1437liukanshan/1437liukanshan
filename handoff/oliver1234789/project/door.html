@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' file: data:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'self' file: blob:; font-src 'self' file: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>看山的门</title>
+    <link rel="stylesheet" href="./src/renderer/door.css" />
+  </head>
+  <body>
+    <!-- 这个窗口只画门框/门板/合页/门槛（永远压在角色窗口上面），
+         门后的暖色房间在另一个窗口（door-scene.html）里，垫在角色窗口下面 -->
+    <div id="door-root">
+      <!-- 3D 门（WebGL，透明清屏）；加载失败就一直 is-off，露出旧 CSS 门 -->
+      <canvas id="door-canvas" class="door-canvas is-off" aria-hidden="true"></canvas>
+    </div>
+
+    <script src="./src/renderer/door/layer-flag.js"></script>
+    <!-- ES module：本地 Three.js + GLB，失败时 window.__door3d.ready 得到 null -->
+    <script type="module" src="./src/renderer/door/door3d.js"></script>
+    <script src="./src/renderer/pet/DoorController.js"></script>
+    <script src="./src/renderer/door-app.js"></script>
+  </body>
+</html>
